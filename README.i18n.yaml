@@ -1,0 +1,44 @@
+# Bilingual-pair consistency record for README.md / README.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write README.md
+/:
+  en: 65a0f40500148ef9
+  zh: edde764aa736fcd5
+/wiserkit:
+  en: 46f70509bb48664b
+  zh: 3fd49ac36c07862e
+/wiserkit/skills:
+  en: 621a9a936e4a5ce7
+  zh: 04d3d5f19c6fb617
+/wiserkit/requirements:
+  en: 8ece0f2ea66bff21
+  zh: 8ef4a0878c260bd5
+/wiserkit/install:
+  en: c35ac7f4fa238588
+  zh: 0dbb7e6c961072ac
+/wiserkit/local-development:
+  en: 5ef581d0d5ee260b
+  zh: 223e3c6a6b3a7ba4
+/wiserkit/layout:
+  en: 7a805039bc875a8f
+  zh: a2031f8b4efaee3a
+/wiserkit/development-gates:
+  en: 0d0eaf21facb60a5
+  zh: 9ae8d0c0eb742c4d
+/wiserkit/versioning:
+  en: 6e96fd07e97433fc
+  zh: 9243626f32ca1f08
+/wiserkit/bilingual-pairing:
+  en: 627e5ab5646b70e1
+  zh: 12a15baaa800d63a
+/wiserkit/runtime-state:
+  en: 5c059eb3246e8e22
+  zh: 6afe156b91e7f5c7
+/wiserkit/harness-support:
+  en: d0b8a6517514a0d4
+  zh: 350d2d7be82e7d13
+/wiserkit/verified-against:
+  en: 1efd5f0bf527446e
+  zh: 7d3505d6340f63e4

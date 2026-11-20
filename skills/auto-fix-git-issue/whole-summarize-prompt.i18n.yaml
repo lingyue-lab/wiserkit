@@ -1,0 +1,23 @@
+# Bilingual-pair consistency record for whole-summarize-prompt.md / whole-summarize-prompt.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue/whole-summarize-prompt.md
+/:
+  en: 2e8014d4589787fe
+  zh: c8a9c1a08ac839f6
+/whole-delivery-checkpoint-summary-prompt:
+  en: 32440c702c4e5668
+  zh: d303085535afae7e
+/whole-delivery-checkpoint-summary-prompt/inputs:
+  en: 4eb93f91429f036d
+  zh: 7ef18bfdb43b670c
+/whole-delivery-checkpoint-summary-prompt/produce:
+  en: 4ac909bddd4cdb7c
+  zh: e2ad2f5b96c7e8b5
+/whole-delivery-checkpoint-summary-prompt/do-not:
+  en: 6a57345a3c65033a
+  zh: 877a0d798078c339
+/whole-delivery-checkpoint-summary-prompt/upload:
+  en: 2cdce44e42bc05a8
+  zh: 22abd538cca809d2

@@ -1,0 +1,38 @@
+# Bilingual-pair consistency record for AGENTS.md / AGENTS.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write AGENTS.md
+/:
+  en: 994a4acc35b7e6e2
+  zh: dd1a18da55485345
+/wiserkit-contributor-guidelines:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/wiserkit-contributor-guidelines/if-you-are-an-ai-agent:
+  en: 2dff77cd442b6492
+  zh: 1411be7859ae8e20
+/wiserkit-contributor-guidelines/project-shape:
+  en: b2b57da33bd5dc5d
+  zh: 831caedc3595a824
+/wiserkit-contributor-guidelines/runtime-invariants:
+  en: 62e55985c620f502
+  zh: 6e3d5e5be7a1d820
+/wiserkit-contributor-guidelines/skill-rules:
+  en: d0ab9d654f6af06f
+  zh: 43c040d4a62cf3ca
+/wiserkit-contributor-guidelines/markdown-style:
+  en: a87170d8174e223a
+  zh: 854ea2620e783d95
+/wiserkit-contributor-guidelines/tests:
+  en: 8044874e036af1d5
+  zh: 96803f6fef34cba6
+/wiserkit-contributor-guidelines/versioning:
+  en: 66a7f7bbb325bd5c
+  zh: fb85a98798561291
+/wiserkit-contributor-guidelines/bilingual-pairing:
+  en: bc6e203fe452d3b4
+  zh: 226a6661b3194640
+/wiserkit-contributor-guidelines/boundaries:
+  en: c6c958fda8463ebd
+  zh: 898631622efcad89

@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+#
+# upload_messages — post one checkpoint summary or triage Ruling to a GitHub
+# Issue or PR.
+#
+# Usage:
+#   upload_messages --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
+#   upload_messages --stage STAGE ...   (deprecated alias for --event)
+#   upload_messages --help
+#
+# EVENT   one of:
+#           brainstorming_done (Issue)
+#           plan_done          (Issue)
+#           whole_done         (PR)
+#           triage             (Issue)
+#         The legacy STAGE values brainstorming, plan, and whole are accepted.
+# TARGET  a GitHub Issue/PR URL or number accepted by `gh issue comment` /
+#         `gh pr comment` (a full URL works from any directory)
+# SUMMARY one of:
+#           -       read from stdin
+#           PATH    read from an existing file
+#           TEXT    literal summary text (use `--` if it starts with '-')
+#
+# The posted comment is prefixed with:
+#   <!-- auto-fix-git-issue stage=<mapped-stage> -->
+#   ## <label>
+#
+# Exit codes:
+#   0  posted
+#   1  gh failed or is missing
+#   2  usage error
+#   3  secret-like content blocked
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  upload_messages --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
+
+EVENT   one of:
+          brainstorming_done  Issue
+          plan_done           Issue
+          whole_done          PR
+          triage              Issue
+        Legacy --stage values brainstorming, plan, and whole are also accepted.
+TARGET  a GitHub Issue/PR URL or number accepted by `gh issue comment` /
+        `gh pr comment` (a full URL works from any directory)
+SUMMARY one of:
+          -       read from stdin
+          PATH    read from an existing file
+          TEXT    literal summary text (use `--` if it starts with '-')
+
+The posted comment is prefixed with:
+  <!-- auto-fix-git-issue stage=<mapped-stage> -->
+  ## <label>
+
+Exit codes: 0 posted, 1 gh failed, 2 usage, 3 secret-like content blocked.
+EOF
+}
+
+die() {
+  echo "error: $*" >&2
+  exit 2
+}
+
+# Deliberately broad: a false positive blocks one summary for human review,
+# a false negative can leak a credential into a public comment.
+contains_secret() {
+  local text="$1"
+  grep -Eq \
+    'gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|ghs_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[0-9A-Za-z-]{10,}|(api[_-]?key|secret|token|password|passwd)[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9/+_.-]{16,}' \
+    <<<"$text"
+}
+
+event=""
+stage=""
+label=""
+expected_kind=""
+kind=""
+target=""
+
+while (($# > 0)); do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --event)
+      (($# >= 2)) || die "--event requires a value"
+      [[ -z "$event" ]] || die "give either --event or --stage, not both"
+      event="$2"
+      shift 2
+      ;;
+    --stage)
+      (($# >= 2)) || die "--stage requires a value"
+      [[ -z "$event" ]] || die "give either --event or --stage, not both"
+      event="$2"
+      shift 2
+      ;;
+    --issue)
+      (($# >= 2)) || die "--issue requires a URL or number"
+      [[ -z "$kind" ]] || die "--issue and --pr are mutually exclusive"
+      kind="issue"
+      target="$2"
+      shift 2
+      ;;
+    --pr)
+      (($# >= 2)) || die "--pr requires a URL or number"
+      [[ -z "$kind" ]] || die "--issue and --pr are mutually exclusive"
+      kind="pr"
+      target="$2"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -)
+      break
+      ;;
+    -*)
+      die "unknown option: $1 (use -- before a summary that starts with '-')"
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+(($# == 1)) || die "expected exactly one summary argument"
+summary_arg="$1"
+
+[[ -n "$event" ]] || die "--event is required"
+case "$event" in
+  brainstorming | brainstorming_done)
+    stage="brainstorming"
+    label="Brainstorming Summary"
+    expected_kind="issue"
+    ;;
+  plan | plan_done)
+    stage="plan"
+    label="Plan Summary"
+    expected_kind="issue"
+    ;;
+  whole | whole_done)
+    stage="whole"
+    label="Delivery Summary"
+    expected_kind="pr"
+    ;;
+  triage)
+    stage="triage"
+    label="Triage Ruling"
+    expected_kind="issue"
+    ;;
+  *)
+    die "unknown event: $event (expected brainstorming_done, plan_done, whole_done, or triage)"
+    ;;
+esac
+
+[[ -n "$kind" ]] || die "missing --issue TARGET or --pr TARGET"
+[[ -n "$target" ]] || die "target must not be empty"
+[[ "$target" != -* ]] || die "target looks like an option: $target"
+
+if [[ "$kind" != "$expected_kind" ]]; then
+  if [[ "$expected_kind" == "issue" ]]; then
+    die "event $event targets an Issue (--issue)"
+  else
+    die "event $event targets a PR (--pr)"
+  fi
+fi
+
+if [[ "$summary_arg" == "-" ]]; then
+  text="$(cat)" || die "cannot read the summary from stdin"
+elif [[ -d "$summary_arg" ]]; then
+  die "summary is a directory: $summary_arg"
+elif [[ -f "$summary_arg" ]]; then
+  text="$(cat "$summary_arg")" || die "cannot read summary file: $summary_arg"
+else
+  text="$summary_arg"
+fi
+[[ -n "$text" ]] || die "summary is empty"
+
+if contains_secret "$text"; then
+  echo "BLOCKED: summary looks like it contains a secret; sanitize it before posting" >&2
+  exit 3
+fi
+
+if ! command -v gh >/dev/null 2>&1; then
+  echo "error: gh is not on PATH" >&2
+  exit 1
+fi
+
+body="$(mktemp)"
+trap 'rm -f "$body"' EXIT
+
+{
+  printf '<!-- auto-fix-git-issue stage=%s -->\n' "$stage"
+  printf '## %s\n\n' "$label"
+  printf '%s\n' "$text"
+} >"$body"
+
+if ! result="$(gh "$kind" comment "$target" --body-file "$body" 2>&1)"; then
+  printf 'error: gh %s comment failed: %s\n' "$kind" "$result" >&2
+  exit 1
+fi
+
+printf 'POSTED: %s\n' "${result:-$kind $target event=$event}"

@@ -1,0 +1,47 @@
+# Bilingual-pair consistency record for testing.md / testing.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write docs/testing.md
+/:
+  en: b2cbd54a3b2e9025
+  zh: 54d840d3d3779a1e
+/testing:
+  en: bf43d0fcb4502432
+  zh: 2eee7410f03ac6f5
+/testing/run-everything:
+  en: 0dd890a84fef488a
+  zh: f07c725c4a111a95
+/testing/suites:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/testing/suites/testsskill-layouttest-no-dev-files-in-skillssh:
+  en: 9f16fea0844388f9
+  zh: 6cff354534afabc2
+/testing/suites/testsi18ntest-check-translation-pairingsh:
+  en: d85b87eb646eec64
+  zh: 43e9099dda21e454
+/testing/suites/testsskill-sizetest-skill-sizesh:
+  en: 4206a26210dd53b3
+  zh: 719b834ed3d3e8fb
+/testing/suites/testsshell-linttest-lint-shellsh:
+  en: 731e01de436c01f1
+  zh: 166872e7e75729fb
+/testing/suites/testsversion-bumptest-bump-versionsh:
+  en: d98c1ce3e414aea6
+  zh: b0e8797395e52812
+/testing/suites/testshermes:
+  en: 3f7ab4d9520f934d
+  zh: 736ef566539b287a
+/testing/suites/testsauto-fix-git-issuetest-upload-messagessh:
+  en: fff6f32f18eea5c3
+  zh: 74eeb773a4136312
+/testing/suites/scriptslint-shellsh:
+  en: 58d36365478a666e
+  zh: 2ced0c1b440746a1
+/testing/conventions:
+  en: 7aa408d6a0760a63
+  zh: 7ab008ccc269e016
+/testing/real-hermes-validation-optional:
+  en: f152092b4464a542
+  zh: abda2be2aa63d346

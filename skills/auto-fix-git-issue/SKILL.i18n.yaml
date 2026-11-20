@@ -1,0 +1,47 @@
+# Bilingual-pair consistency record for SKILL.md / SKILL.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue/SKILL.md
+/:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue:
+  en: 45ec77503b95beb3
+  zh: 700bf5493b3a6c21
+/auto-fix-git-issue/when-to-use:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue/when-to-use/superpowers-plugin-available:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue/when-to-use/install-superpowers-plugin:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue/when-to-use/is-the-issue-complete:
+  en: 49927ec0a5d83f80
+  zh: 07f552c91ef02f7a
+/auto-fix-git-issue/pipeline-flow:
+  en: 33a0bebe365a3af3
+  zh: 266c8229550b8cf4
+/auto-fix-git-issue/pipeline-flow/checkpoints:
+  en: 742d5dae530ccd8a
+  zh: b72884fa269d3346
+/auto-fix-git-issue/pipeline-flow/gate-handling:
+  en: 4921f3073e585eca
+  zh: a96525fb14e974c1
+/auto-fix-git-issue/pipeline-flow/gate-handling/approval-criteria-table-rows-1-2:
+  en: cd529071abd667c5
+  zh: 3aa97ca850ac5013
+/auto-fix-git-issue/pipeline-flow/gate-handling/general-criteria-table-row-3:
+  en: fd3acd2b13e2c0de
+  zh: 4d5cc9c0f28ec6c9
+/auto-fix-git-issue/pipeline-flow/gate-handling/material-gap-handoff:
+  en: 5258139ff1b358f4
+  zh: ad48c807da8ed74f
+/auto-fix-git-issue/after-compaction:
+  en: 7b4cc1f8e5e48e21
+  zh: c8bbcca7b4d979d6
+/auto-fix-git-issue/hard-rules:
+  en: 459c8029455c41c8
+  zh: 95ae52bb06b0a558

@@ -1,0 +1,23 @@
+# Bilingual-pair consistency record for plan-summarize-prompt.md / plan-summarize-prompt.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue/plan-summarize-prompt.md
+/:
+  en: 3c6e2aeb4c9fde88
+  zh: fe23a91e52445f57
+/plan-checkpoint-summary-prompt:
+  en: 83d766edcceaa7f0
+  zh: 8a41e0ab5d3f6471
+/plan-checkpoint-summary-prompt/inputs:
+  en: 0d279c55928eb43e
+  zh: 1e64653b2a01f87f
+/plan-checkpoint-summary-prompt/produce:
+  en: 9b2ce6c467bfac55
+  zh: 2c3fb397ac737fce
+/plan-checkpoint-summary-prompt/do-not:
+  en: 5dac25a7095ac3db
+  zh: b08d4984749e52d2
+/plan-checkpoint-summary-prompt/upload:
+  en: 2cdce44e42bc05a8
+  zh: 22abd538cca809d2

@@ -1,0 +1,15 @@
+{
+  "files": [
+    { "path": ".hermes-plugin/plugin.yaml", "field": "version" }
+  ],
+  "audit": {
+    "exclude": [
+      "RELEASE-NOTES.md",
+      "RELEASE-NOTES.zh-CN.md",
+      "tests/",
+      ".version-bump.json",
+      "scripts/bump-version.py",
+      "scripts/bump-version.sh"
+    ]
+  }
+}

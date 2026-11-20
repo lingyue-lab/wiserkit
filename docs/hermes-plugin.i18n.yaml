@@ -1,0 +1,35 @@
+# Bilingual-pair consistency record for hermes-plugin.md / hermes-plugin.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write docs/hermes-plugin.md
+/:
+  en: 3a4b6ecc66a8c714
+  zh: 6af5c3e9664856f7
+/hermes-plugin-packaging:
+  en: a5ed01566d0294a2
+  zh: 835a1133edb79405
+/hermes-plugin-packaging/why-hermes-plugin:
+  en: 5424156a878dd251
+  zh: 0202192f5c9baea9
+/hermes-plugin-packaging/install-name-invariant:
+  en: b62330f5396989c6
+  zh: e67c3b3b0d51086d
+/hermes-plugin-packaging/manifest:
+  en: 5026fa9b3f4bd730
+  zh: 8ed1b20febf72699
+/hermes-plugin-packaging/registration:
+  en: 5411f568585b9e26
+  zh: d063b4cdcd5b2b0f
+/hermes-plugin-packaging/first-turn-hint:
+  en: eedca21d65b80932
+  zh: 54a0ff7990d49486
+/hermes-plugin-packaging/local-development:
+  en: 4543df09f20a788d
+  zh: 2194bce80ca48ba9
+/hermes-plugin-packaging/versioning:
+  en: 443304d0ab4cb5b5
+  zh: 0a9904c382bbecc7
+/hermes-plugin-packaging/runtime-state:
+  en: 4682cec4da20ca6d
+  zh: 3ba82a8617384cc4

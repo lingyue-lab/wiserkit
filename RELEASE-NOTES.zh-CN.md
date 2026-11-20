@@ -1,0 +1,21 @@
+---
+title: wiserkit 发布说明
+---
+
+<div align="center">
+
+[English](RELEASE-NOTES.md) | **中文**
+
+</div>
+
+# 发布说明
+
+## v0.1.0 (2026-11-20)
+
+wiserkit 首个版本。
+
+- 新增 `auto-fix-git-issue` 技能：Issue → 完备性门 → spec → plan → superpowers SDD 交付 → PR；三份检查点总结同步到 Issue/PR 评论。
+- 新增原生 Hermes 打包：`.hermes-plugin/plugin.yaml` + `__init__.py`，注册内置技能并在首轮注入一段简短的技能提示。
+- 新增双语文档（英文 + `.zh-CN.md` 双胞胎），并配 `*.i18n.yaml` 哈希记录与配对检查器。
+- 新增项目脚手架：MIT 许可、代理/贡献指南、文档、GitHub 模板与版本升级工具。
+- 新增离线测试门禁：技能布局与大小、假 `gh` 下的 `upload_messages`、Hermes 注册/bootstrap、shell lint、版本升级；统一由 `tests/run-all.sh` 运行。
