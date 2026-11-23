@@ -33,9 +33,9 @@ A human-authored summary under 200 words is required in the PR template. PRs tha
 
 ## Runtime invariants
 
-- Call `ctx.register_skill(name, Path(skill_md), description=...)`. Hermes requires a `pathlib.Path`; a `str` raises inside Hermes and silently disables the whole plugin. Tests mirror this behavior.
+- Call `ctx.register_skill(name, Path(skill_md), description=...)`. Hermes 0.20.5 requires a `pathlib.Path`; a `str` raises inside Hermes and silently disables the whole plugin. Hermes 0.22.0+ normalizes `Path(path)`, but always pass `Path` so the same code keeps the 0.20.5 contract; tests mirror the strict behavior.
 - Register only the hooks declared in `plugin.yaml`. The current hook is `pre_llm_call`, and `provides_hooks` must match.
-- The first-turn hint is guarded by `is_first_turn` and `platform != "subagent"`. Do not remove either guard; delegated children would receive the controller hint.
+- The hint is injected on the first turn and repaired after a compaction when the bootstrap marker is absent from non-summary history. The first-turn path stays guarded by `is_first_turn`; both paths must keep `platform != "subagent"`. Do not remove the subagent guard; delegated children would receive the controller hint. Keep the repair to one injection per session/compaction fingerprint.
 - The hint contains names, descriptions, and invocation syntax only. Never embed a skill body. Keep it under 4,000 characters; Hermes spills injected context at 10,000.
 - `_skills_dir()` must keep failing loudly when neither the clone layout (`../skills`) nor the flattened layout (`skills`) resolves.
 - The GitHub repository must be named `wiserkit`. Hermes records the repository name when installing while discovery reads the manifest name; a mismatch leaves the plugin disabled. Do not use subdirectory installs.
@@ -62,7 +62,7 @@ Write one line per paragraph, one line per list item, and one line per table row
 | `tests/skill-size/test-skill-size.sh` | Each `SKILL.md` / `SKILL.zh-CN.md` is under 20,000 bytes |
 | `tests/shell-lint/test-lint-shell.sh` | The shell linter scans the right files and arguments |
 | `tests/version-bump/test-bump-version.sh` | Version bump, drift detection, and audit behavior |
-| `tests/hermes/` | Real `register(ctx)` against a faithful fake context: Path registration, descriptions, hook, bootstrap, layouts |
+| `tests/hermes/` | Real `register(ctx)` against a faithful fake context: Path registration, descriptions, hook, bootstrap, compaction repair, layouts |
 | `tests/auto-fix-git-issue/test-upload-messages.sh` | Upload matrix, markers, secret blocking, and failures with a fake `gh` |
 | `scripts/lint-shell.sh` | Repository shell syntax (ShellCheck optional) |
 

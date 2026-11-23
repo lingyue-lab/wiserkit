@@ -10,8 +10,8 @@
   en: 46f70509bb48664b
   zh: 3fd49ac36c07862e
 /wiserkit/skills:
-  en: 621a9a936e4a5ce7
-  zh: 04d3d5f19c6fb617
+  en: 3a01fef2a74c008b
+  zh: 170cf1b8109a282b
 /wiserkit/requirements:
   en: 8ece0f2ea66bff21
   zh: 8ef4a0878c260bd5
@@ -39,6 +39,6 @@
 /wiserkit/harness-support:
   en: d0b8a6517514a0d4
   zh: 350d2d7be82e7d13
-/wiserkit/verified-against:
-  en: 1efd5f0bf527446e
-  zh: 7d3505d6340f63e4
+/wiserkit/compatibility-target:
+  en: 037679a516247864
+  zh: 0ab9b752afbc27e1

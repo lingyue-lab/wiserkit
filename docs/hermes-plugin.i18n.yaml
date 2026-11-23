@@ -19,11 +19,14 @@
   en: 5026fa9b3f4bd730
   zh: 8ed1b20febf72699
 /hermes-plugin-packaging/registration:
-  en: 5411f568585b9e26
-  zh: d063b4cdcd5b2b0f
-/hermes-plugin-packaging/first-turn-hint:
-  en: eedca21d65b80932
-  zh: 54a0ff7990d49486
+  en: 237db92f46bec511
+  zh: 9e5b237980299567
+/hermes-plugin-packaging/skill-discovery-and-compaction-recovery:
+  en: d78359006a5f6c80
+  zh: 342256385ca4b452
+/hermes-plugin-packaging/version-compatibility:
+  en: 1c7f9d390e665f7b
+  zh: eb3a028007a4fefc
 /hermes-plugin-packaging/local-development:
   en: 4543df09f20a788d
   zh: 2194bce80ca48ba9

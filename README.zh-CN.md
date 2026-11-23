@@ -20,7 +20,7 @@ title: wiserkit
 |---|---|---|
 | `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue（GitHub URL、Issue 文本或其他 Issue 系统）→ 完备性门 → 头脑风暴 spec → plan → 经未修改的 `superpowers:subagent-driven-development` 交付（收尾调用 `superpowers:finishing-a-development-branch` 创建 PR）。三份检查点总结同步回 Issue/PR 评论：已批准的 spec、plan、整体交付；代答与人类答复的 Ruling 同步回 Issue。 |
 
-Hermes 不会把插件技能列进系统提示的可用技能索引。因此插件在首轮注入一段简短提示，列出内置技能名与描述；只有调用时才加载技能正文。
+在 Hermes 0.22 之前，插件技能不会出现在系统提示的可用技能索引中，因此插件在首轮注入一段简短提示，列出内置技能名与描述，并在 compact 后提示被摘要掉时补注入一次。Hermes 0.22.0 及以后会将插件技能原生列进索引（描述默认裁剪到 60 字符）；提示仍作为完整描述的补充保留。只有调用时才加载技能正文。
 
 ## 依赖
 
@@ -144,8 +144,8 @@ python3 scripts/check_translation_pairing.py --check-tree . --depth 1
 
 本仓库目前没有 `.claude-plugin/`、`.codex-plugin/`、`.cursor-plugin/`、`commands/`、`agents/`、`hooks/` 目录或 `package.json`。当前 Hermes 适配层契约见 [docs/hermes-plugin.zh-CN.md](docs/hermes-plugin.zh-CN.md)。
 
-## 已验证版本
+## 兼容目标
 
-superpowers **7.0.2**；Hermes 原生插件契约（**0.20.5** 时代）。因为技能按名调用，不假设 superpowers 的文件布局。
+superpowers **7.0.2**；Hermes 原生插件契约（**0.20.5 至 0.23.3**）。因为技能按名调用，不假设 superpowers 的文件布局。
 
 [superpowers]: https://github.com/obra/superpowers

@@ -20,7 +20,7 @@ The first bundled skill is `auto-fix-git-issue`.
 |---|---|---|
 | `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue (GitHub URL, Issue text, or another Issue system) → readiness gate → brainstorming spec → plan → delivery through the unmodified `superpowers:subagent-driven-development` (which ends by invoking `superpowers:finishing-a-development-branch` to create the PR). Three checkpoint summaries are synced back as Issue/PR comments: the approved spec, the plan, and the whole delivery; adjudications and human-answer Rulings are synced to the Issue. |
 
-Hermes does not list plugin skills in the system prompt's available-skills index. On the first turn the plugin therefore injects a short hint with the bundled skill names and descriptions; a skill body is loaded only when you invoke it.
+On Hermes before 0.22, plugin skills are not listed in the system prompt's available-skills index, so the plugin injects a short hint with the bundled skill names and descriptions on the first turn and repairs that hint after a compaction if it was summarized away. On Hermes 0.22.0 and later, plugin skills are listed natively in the index (descriptions are clipped to 60 characters by default); the hint remains as a full-description supplement. A skill body is loaded only when you invoke it.
 
 ## Requirements
 
@@ -144,8 +144,8 @@ The current adapter targets Hermes. No other harness is wired today. Adding one 
 
 This repository currently has no `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `commands/`, `agents/`, `hooks/` directory, or `package.json`. See [docs/hermes-plugin.md](docs/hermes-plugin.md) for the Hermes adapter contract.
 
-## Verified against
+## Compatibility target
 
-superpowers **7.0.2**; Hermes native plugin contract as of **0.20.5**. Because skills are invoked by name, no superpowers file layout is assumed.
+superpowers **7.0.2**; Hermes native plugin contract **0.20.5 through 0.23.3**. Because skills are invoked by name, no superpowers file layout is assumed.
 
 [superpowers]: https://github.com/obra/superpowers

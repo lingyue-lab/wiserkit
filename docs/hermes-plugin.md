@@ -66,14 +66,16 @@ for name, skill_md, description in skills:
     ctx.register_skill(name, Path(skill_md), description=description)
 ```
 
-- **`pathlib.Path` is required.** Passing a `str` raises inside Hermes and silently disables the entire plugin.
+- **`pathlib.Path` is required on Hermes 0.20.5.** Passing a `str` raises inside Hermes and silently disables the entire plugin. Hermes 0.22.0+ normalizes `Path(path)`, but pass `Path` so the same code keeps the 0.20.5 contract.
 - The description comes from each `SKILL.md` frontmatter. `register_skill` defaults it to `""`, which leaves the skill blank in Hermes' catalogue.
 - `_skills_dir()` supports two layouts: `.hermes-plugin/` with a sibling `../skills` (git-clone install), and `skills/` next to the module (flattened install). If neither resolves, it raises `RuntimeError`; a silent skip would make a broken install look healthy.
 - The module uses only the Python standard library and no relative imports; Hermes derives the module identity from the `wiserkit/.hermes-plugin` key.
 
-## First-turn hint
+## Skill discovery and compaction recovery
 
-Hermes does not list plugin skills in the system prompt's available-skills index. The plugin registers one `pre_llm_call` hook that injects a compact hint on the first turn:
+Hermes 0.20.5 through 0.21.x do not list plugin skills in the system prompt's `<available_skills>` index. Hermes 0.22.0 and later do: plugin skills appear under a `plugin` category with the qualified `plugin:skill` name, and their description is clipped by `skills.index_desc_limit` (60 characters by default). The plugin therefore uses one version-independent path: the first-turn hint below, plus a repair after a compaction when the hint was summarized away.
+
+The plugin registers one `pre_llm_call` hook:
 
 ```text
 <EXTREMELY_IMPORTANT>
@@ -92,9 +94,20 @@ The wiserkit skills directory is: <absolute path>
 ```
 
 - The hint contains names and descriptions only; it never embeds a skill body. Loading a skill stays opt-in.
-- The hook returns `{"context": ...}` only when `is_first_turn` is true and `platform != "subagent"`. Delegated children run with `platform="subagent"` and must not receive the controller hint.
+- On the first turn, the hook returns `{"context": ...}` only when `is_first_turn` is true and `platform != "subagent"`. Delegated children run with `platform="subagent"` and must not receive the controller hint.
+- On later turns, the hook returns context only when the bootstrap marker is absent from non-summary messages and this session/compaction has not been repaired yet; a resumed session or a plugin loaded mid-session starts unrepaired. The repair reads `api_content` (the exact API bytes) when present, ignores marker text inside the summary itself, and records a summary fingerprint per session so a host that does not replay `api_content` still gets at most one repair per compaction; the record is bounded to 128 sessions.
+- On Hermes 0.22.0 and later, the native index makes the hint redundant for discovery, but the hint still carries the full description beyond the 60-character index clip. The plugin does not register a system prompt section and does not branch on the Hermes version.
 - The hook accepts `**kwargs` so Hermes can add new payload fields without breaking the plugin.
 - Hermes spills injected context above 10,000 characters. The plugin raises if the hint reaches that limit; tests enforce a tighter 4,000-character bound.
+
+## Version compatibility
+
+| Hermes | Plugin skills in `<available_skills>` | Skill index delta | Discovery path |
+|---|---|---|---|
+| 0.20.5–0.21.x | no | no | first-turn hint + compaction repair |
+| 0.22.0–0.23.3 | yes (`plugin:skill`, clipped description) | yes | native index; hint remains a full-description supplement |
+
+The plugin uses only the API intersection: `register_skill(name, Path(...), description=...)` and `register_hook("pre_llm_call", callback)`. `provides_hooks` stays `[pre_llm_call]`; hooks are never registered conditionally. Do not parse `hermes_cli.__version__` (current builds resolve it lazily and a source checkout can report `0.0.0`) and do not depend on private prompt-builder symbols. Hermes 0.23.3's developer guide still says plugin skills are not indexed; the code and the `register_skill` docstring are authoritative.
 
 ## Local development
 

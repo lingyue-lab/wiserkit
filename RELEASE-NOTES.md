@@ -10,6 +10,11 @@ title: wiserkit Release Notes
 
 # Release Notes
 
+## Unreleased
+
+- Added Hermes 0.22.0–0.23.3 compatibility: plugin skills are listed natively in the system prompt's available-skills index on those versions, with descriptions clipped by `skills.index_desc_limit`.
+- Added a post-compaction repair: when the bootstrap marker is gone from non-summary history (typically after a compaction summary), `pre_llm_call` re-injects the hint once per session/compaction fingerprint. Discovery now survives compaction on Hermes 0.20.5–0.21.x too; the `platform != "subagent"` guard is unchanged.
+
 ## v0.1.0 (2026-11-20)
 
 Initial wiserkit release.

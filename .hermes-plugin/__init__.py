@@ -3,11 +3,14 @@
 Hermes discovers native plugins through ``plugin.yaml`` plus this module, and
 bundled skills are registered explicitly from ``register(ctx)``. Plugin skills
 are namespaced (``wiserkit:<skill>``) and are not listed in the system
-prompt's available-skills index, so a short first-turn hint is injected to make
-them discoverable. The hint deliberately contains only names and
-descriptions; loading a skill stays opt-in.
+prompt's available-skills index (before Hermes 0.22), so a short first-turn
+hint is injected to make them discoverable. A compaction can summarize that
+hint away, so the hook repairs it once per session/compaction when the marker
+is missing from non-summary history. The hint deliberately contains only names
+and descriptions; loading a skill stays opt-in.
 """
 
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -15,6 +18,8 @@ from pathlib import Path
 PLUGIN_NAME = "wiserkit"
 BOOTSTRAP_MARKER = "wiserkit:skill bootstrap for hermes"
 HERMES_CONTEXT_SPILL_LIMIT = 10_000
+COMPACTION_SUMMARY_PREFIXES = ("[CONTEXT COMPACTION", "[CONTEXT SUMMARY")
+MAX_TRACKED_SESSIONS = 128
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")
 
@@ -134,16 +139,71 @@ def _build_bootstrap(skills, skills_dir):
     return bootstrap
 
 
+def _message_text(message):
+    """Return the text the model saw for *message*, preferring the API copy.
+
+    Hermes stores the exact bytes sent to the provider in ``api_content`` when
+    they differ from the clean stored content (``compose_user_api_content``),
+    so the bootstrap marker is only reliably visible there after the first
+    turn. List-shaped content is joined the same way for the marker scan.
+    """
+    if not isinstance(message, dict):
+        return ""
+    text = message.get("api_content") or message.get("content") or ""
+    if isinstance(text, list):
+        text = "\n".join(
+            str(part["text"])
+            for part in text
+            if isinstance(part, dict) and part.get("text")
+        )
+    return text if isinstance(text, str) else ""
+
+
+def _compaction_fingerprint(history):
+    """Return a fingerprint of the newest compaction summary, if any.
+
+    The fingerprint lets the hook repair once per compaction without tracking
+    every message. It is stable across turns because Hermes persists the
+    summary bytes verbatim.
+    """
+    for message in reversed(history or []):
+        text = _message_text(message)
+        if text.lstrip().startswith(COMPACTION_SUMMARY_PREFIXES):
+            return hashlib.sha256(
+                text.encode("utf-8", "replace")
+            ).hexdigest()
+    return None
+
+
+def _bootstrap_present(history):
+    """Whether the bootstrap hint is still visible outside summaries."""
+    for message in history or []:
+        text = _message_text(message)
+        if text.lstrip().startswith(COMPACTION_SUMMARY_PREFIXES):
+            # A summary that happens to quote the marker is background
+            # reference, not an active instruction to the model.
+            continue
+        if BOOTSTRAP_MARKER in text:
+            return True
+    return False
+
+
 def register(ctx):
     skills_dir = _skills_dir()
     skills = _discover_skills(skills_dir)
 
-    # register_skill requires a pathlib.Path; a str raises AttributeError
-    # inside Hermes and silently disables the whole plugin.
+    # register_skill requires a pathlib.Path on Hermes 0.20.5; a str raises
+    # AttributeError inside Hermes and silently disables the whole plugin.
+    # Newer Hermes normalizes Path(path), but always pass Path for the
+    # 0.20.5-compatible contract.
     for name, skill_md, description in skills:
         ctx.register_skill(name, Path(skill_md), description=description)
 
     bootstrap = _build_bootstrap(skills, skills_dir)
+
+    # The newest context fingerprint repaired per session. A plain dict is
+    # insertion-ordered, so the size cap evicts the oldest session first.
+    repaired = {}
 
     # pre_llm_call returning {"context": ...} is the documented injection path;
     # on_session_start return values are ignored. delegate_task children run
@@ -158,8 +218,28 @@ def register(ctx):
         platform=None,
         **kwargs,
     ):
-        if is_first_turn and platform != "subagent":
-            return {"context": bootstrap}
-        return None
+        if platform == "subagent":
+            return None
+
+        fingerprint = _compaction_fingerprint(conversation_history)
+        already_repaired = (
+            session_id in repaired and repaired[session_id] == fingerprint
+        )
+
+        # First turn: the normal bootstrap. Later turns: repair when the marker
+        # is gone from non-summary history and this session/compaction has not
+        # been repaired yet (a resumed session starts unrecorded). The
+        # per-session fingerprint prevents per-turn re-injection on hosts that
+        # do not replay ``api_content`` and allows one repair for each new
+        # compaction.
+        if not is_first_turn and (
+            already_repaired or _bootstrap_present(conversation_history)
+        ):
+            return None
+
+        repaired[session_id] = fingerprint
+        if len(repaired) > MAX_TRACKED_SESSIONS:
+            repaired.pop(next(iter(repaired)))
+        return {"context": bootstrap}
 
     ctx.register_hook("pre_llm_call", pre_llm_call)

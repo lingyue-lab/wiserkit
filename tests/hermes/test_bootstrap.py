@@ -49,9 +49,26 @@ class BootstrapTests(unittest.TestCase):
             self.assertIsInstance(result, dict)
             self.assertIn(self.plugin.BOOTSTRAP_MARKER, result["context"])
 
-    def test_later_turns_return_none(self):
+    def test_later_turns_without_new_compaction_return_none(self):
         self.assertIsNone(_support.fire_pre_llm(self.ctx, is_first_turn=False))
         self.assertIsNone(_support.fire_pre_llm(self.ctx, is_first_turn=None))
+
+    def test_later_turns_with_hint_present_return_none(self):
+        history = [
+            {
+                "role": "user",
+                "content": "hello",
+                "api_content": self.bootstrap,
+            }
+        ]
+        self.assertIsNone(
+            _support.fire_pre_llm(
+                self.ctx,
+                session_id="marker-session",
+                conversation_history=history,
+                is_first_turn=False,
+            )
+        )
 
     def test_subagent_returns_none(self):
         self.assertIsNone(

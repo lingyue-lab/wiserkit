@@ -66,14 +66,16 @@ for name, skill_md, description in skills:
     ctx.register_skill(name, Path(skill_md), description=description)
 ```
 
-- **必须使用 `pathlib.Path`。** 传 `str` 会在 Hermes 内部抛异常并静默禁用整个插件。
+- **Hermes 0.20.5 要求 `pathlib.Path`。** 传 `str` 会在 Hermes 内部抛异常并静默禁用整个插件。Hermes 0.22.0+ 会归一化 `Path(path)`，但仍传 `Path`，让同一份代码保持 0.20.5 契约。
 - description 来自每个 `SKILL.md` 的 frontmatter。`register_skill` 默认传 `""`，会让技能在 Hermes 目录中显示为空。
 - `_skills_dir()` 支持两种布局：`.hermes-plugin/` 与同级 `../skills`（git-clone 安装），以及模块旁的 `skills/`（扁平安装）。两者都无法解析时抛 `RuntimeError`；静默跳过会让损坏的安装看起来正常。
 - 模块只用 Python 标准库，不使用相对 import；Hermes 从 `wiserkit/.hermes-plugin` key 推导模块标识。
 
-## 首轮提示
+## 技能发现与压缩恢复
 
-Hermes 不会把插件技能列进系统提示的可用技能索引。插件注册一个 `pre_llm_call` hook，在首轮注入一段紧凑提示：
+Hermes 0.20.5 到 0.21.x 不会把插件技能列进系统提示的 `<available_skills>` 索引。Hermes 0.22.0 及以后会：插件技能出现在 `plugin` 分类下，使用限定名 `plugin:skill`，描述按 `skills.index_desc_limit` 裁剪（默认 60 字符）。因此插件使用一条与版本无关的路径：下面的首轮提示，加上 compact 后提示被摘要掉时的补注入。
+
+插件注册一个 `pre_llm_call` hook：
 
 ```text
 <EXTREMELY_IMPORTANT>
@@ -92,9 +94,20 @@ The wiserkit skills directory is: <absolute path>
 ```
 
 - 提示只包含技能名与描述，绝不嵌入技能正文。加载技能仍是显式选择。
-- 仅当 `is_first_turn` 为真且 `platform != "subagent"` 时，hook 才返回 `{"context": ...}`。被委派的子代理以 `platform="subagent"` 运行，不能收到控制端提示。
+- 首轮只在 `is_first_turn` 为真且 `platform != "subagent"` 时返回 `{"context": ...}`。被委派的子代理以 `platform="subagent"` 运行，不能收到控制端提示。
+- 后续轮次只有在非摘要消息中找不到 bootstrap marker，且该会话/压缩尚未补注入过时才返回上下文；resume 或中途加载插件时状态为空，会补注入一次。补注入优先读取 `api_content`（实际发送给 API 的字节），忽略摘要内部的 marker 文本，并按会话记录摘要 fingerprint，因此即使宿主不回放 `api_content`，每次压缩也最多补注入一次；记录上限为 128 个会话。
+- Hermes 0.22.0 及以后，原生索引已经承担发现职责，提示对发现是冗余的，但仍承载索引 60 字符裁剪之外的完整描述。插件不注册 system prompt section，也不按 Hermes 版本分支。
 - hook 接受 `**kwargs`，Hermes 新增载荷字段时不会破坏插件。
 - Hermes 在注入上下文超过 10,000 字符时溢出到文件。提示达到该上限时插件会抛错；测试强制更紧的 4,000 字符上限。
+
+## 版本兼容
+
+| Hermes | 插件技能进入 `<available_skills>` | 技能索引增量 | 发现路径 |
+|---|---|---|---|
+| 0.20.5–0.21.x | 否 | 无 | 首轮提示 + compact 补注入 |
+| 0.22.0–0.23.3 | 是（`plugin:skill`，描述裁剪） | 有 | 原生索引；提示作为完整描述补充 |
+
+插件只使用 API 交集：`register_skill(name, Path(...), description=...)` 与 `register_hook("pre_llm_call", callback)`。`provides_hooks` 保持 `[pre_llm_call]`；绝不按条件注册 hook。不要解析 `hermes_cli.__version__`（当前构建惰性解析，源码 checkout 可能报 `0.0.0`），也不要依赖 prompt builder 的私有符号。Hermes 0.23.3 的开发者指南仍写着插件技能不被索引；代码与 `register_skill` docstring 才是权威。
 
 ## 本地开发
 

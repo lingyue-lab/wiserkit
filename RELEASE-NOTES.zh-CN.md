@@ -10,6 +10,11 @@ title: wiserkit 发布说明
 
 # 发布说明
 
+## 未发布
+
+- 新增 Hermes 0.22.0–0.23.3 兼容：这些版本会把插件技能原生列进系统提示的可用技能索引，描述按 `skills.index_desc_limit` 裁剪。
+- 新增 compact 后补注入：非摘要消息中找不到 bootstrap marker 时（通常发生在 compact 摘要之后），`pre_llm_call` 按会话/压缩摘要 fingerprint 补注入一次提示。Hermes 0.20.5–0.21.x 上的技能发现不再因 compact 丢失；`platform != "subagent"` 守卫不变。
+
 ## v0.1.0 (2026-11-20)
 
 wiserkit 首个版本。
