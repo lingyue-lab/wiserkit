@@ -15,7 +15,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 
 **Composed reuse:** Reuse superpowers skills by composing the pipeline (`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`) to deliver the Issue end to end. Call native skills by name; do not read or rewrite their text by path.
 
-**Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; creation is pre-authorized, with no consent question. Spec, plan, and SDD run there; the main checkout's working tree is never modified. If creation fails, stop and ask the human. See the [isolated worktree guide](./references/isolated-worktree.md).
+**Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
 **Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [subagent delegation and gate resume guide](./references/subagent-dispatch.md) (the "delegation guide"); nesting preconditions, `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide.
 
@@ -209,7 +209,7 @@ When the readiness gate fails, a `kind: material` handoff arrives, the approval 
 On recovery, trust local files; Issue/PR comments are only for sync/audit. Read as needed:
 
 - **Latest handoff**: `<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/recv-gates/<N>/handoff.md`. Within a session, the largest `N` is the latest interaction; if the session id is lost, use the newest directory under `sessions/` and confirm the current Issue via `## Issue`. The handoff contains `stage` / `kind`, `## Decisions` / `## Constraints`, and `artifacts.spec` / `artifacts.plan`.
-- **Worktree**: spec, plan, and SDD live in the worktree; recover it from the handoff's `artifacts.spec` / `artifacts.plan` or `git worktree list` on the pipeline branch, and re-enter it before acting. `.leap-aide` stays in `<repo>`.
+- **Worktree**: spec, plan, and SDD live there; recover it from `artifacts.spec` / `artifacts.plan` or `git worktree list` on the pipeline branch, and re-enter before acting. `.leap-aide` stays in `<repo>`.
 - **Original spec / plan**: paths are in the handoff's `artifacts`; without a handoff, usually `<worktree>/docs/superpowers/specs/` and `<worktree>/docs/superpowers/plans/`. The original files win; `## Current Spec` / `## Current Plan` are only summaries.
 - **SDD progress**: `progress.md` is usually in `<worktree>/.superpowers/sdd/<plan-file-name>/`; if the PR exists, use `git log` / the PR.
 
@@ -219,3 +219,4 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 2. **Issue/PR comments hold only summaries or Rulings**: do not paste the full spec/plan, other subagent reports, raw dialogue/execution logs (including `live_transcript`), diffs, or test logs. The final review is summarized in the visible Delivery Summary; its reviewer report and scoped re-review may appear only in the optional collapsed `<details>` appendix, after redacting local absolute paths, session/delegation identifiers, and secrets.
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step; the main checkout's working tree is never modified. Do not work in place without an explicit human Ruling.
+5. **Retain the worktree and SDD workspace**: never delete the worktree or `.superpowers/sdd/<plan>/`; they hold the audit log. Only a human may remove them.

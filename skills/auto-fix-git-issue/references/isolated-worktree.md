@@ -60,14 +60,8 @@ After compaction, recover the worktree path with `git -C <dir> rev-parse --show-
 
 If the human explicitly authorizes in-place work, record it as a Ruling (`Ruling: ... — ...`) and upload it to the Issue before continuing. Until then, no brainstorming, plan, or SDD dispatch starts.
 
-## Delivery and cleanup
+## Delivery and retention
 
-The pipeline always selects push + create-PR at finishing. `finishing-a-development-branch` keeps the worktree for PR feedback, so the worktree remains after delivery; this is expected, not a leak. After the PR merges, clean up manually:
+The pipeline always selects push + create-PR at finishing. `finishing-a-development-branch` keeps the worktree for PR feedback, so the worktree remains after delivery; this is expected, not a leak.
 
-```bash
-git worktree remove <worktree>
-git worktree prune
-git branch -d <branch>
-```
-
-Do not run these before the PR is merged or closed.
+SDD's final-review step normally deletes its plan workspace with `rm -rf <workspace>`. This pipeline overrides that: `<worktree>/.superpowers/sdd/<plan>/` holds the detailed local audit records (ledger, briefs, reports, review packages) and must be kept. Never delete it automatically, and do not run `git clean -fdx`; the same applies to the worktree.

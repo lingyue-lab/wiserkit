@@ -16,6 +16,7 @@ title: wiserkit Release Notes
 - Added a post-compaction repair: when the bootstrap marker is gone from non-summary history (typically after a compaction summary), `pre_llm_call` re-injects the hint once per session/compaction fingerprint. Discovery now survives compaction on Hermes 0.20.5–0.21.x too; the `platform != "subagent"` guard is unchanged.
 - `auto-fix-git-issue` checkpoint 3's Delivery Summary now includes the SDD final whole-branch review verdict, findings with file:line and resolution, and the scoped re-review outcome, with an optional collapsed details appendix for the original reports. There is no separate review comment or checkpoint 4: the final review runs before the PR exists.
 - `auto-fix-git-issue` now mandates an isolated worktree: after the readiness gate and before brainstorming, the supervisor creates and enters one via `superpowers:using-git-worktrees` (pre-authorized, no consent question); spec, plan, and SDD all run there, and the main checkout is no longer modified. Worktree creation failure stops the pipeline for a human decision instead of falling back to in-place work.
+- `auto-fix-git-issue` now retains the delivery worktree and its SDD plan workspace directory (`.superpowers/sdd/<plan>/`) for local audit; it never deletes the worktree or runs SDD's final-review `rm -rf <workspace>` cleanup, and only a human may remove them.
 - `auto-fix-git-issue` now prefixes synced Issue/PR comments with YAML frontmatter (`stage: <checkpoint>`, `author: LeapAide`) instead of a hidden HTML comment.
 
 ## v0.1.0 (2026-11-20)

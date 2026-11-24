@@ -60,14 +60,8 @@ git branch --show-current
 
 如果人类明确授权原地工作，把它记录为 Ruling（`Ruling: ... — ...`）并上传到 Issue，然后才能继续。在此之前，不启动任何 brainstorming、plan 或 SDD 派发。
 
-## 交付与清理
+## 交付与保留
 
-pipeline 在 finishing 处总是选择 push + create-PR。`finishing-a-development-branch` 会为 PR 修改保留 worktree，因此交付完成后 worktree 仍在；这是预期行为，不是泄漏。PR 合并后手动清理：
+pipeline 在 finishing 处总是选择 push + create-PR。`finishing-a-development-branch` 会为 PR 修改保留 worktree，因此交付完成后 worktree 仍在；这是预期行为，不是泄漏。
 
-```bash
-git worktree remove <worktree>
-git worktree prune
-git branch -d <branch>
-```
-
-PR 合并或关闭之前不要执行这些命令。
+SDD 的 final review 正常会用 `rm -rf <workspace>` 删除 plan workspace。本 pipeline 覆盖该行为：`<worktree>/.superpowers/sdd/<plan>/` 保存本地详细审计记录（账本、brief、report、review package），必须保留。不得自动删除，也不要执行 `git clean -fdx`；worktree 同理，不得删除。

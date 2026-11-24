@@ -16,6 +16,7 @@ title: wiserkit 发布说明
 - 新增 compact 后补注入：非摘要消息中找不到 bootstrap marker 时（通常发生在 compact 摘要之后），`pre_llm_call` 按会话/压缩摘要 fingerprint 补注入一次提示。Hermes 0.20.5–0.21.x 上的技能发现不再因 compact 丢失；`platform != "subagent"` 守卫不变。
 - `auto-fix-git-issue` 的 checkpoint 3 Delivery Summary 现在包含 SDD final whole-branch review 的 verdict、带 file:line 和处置的 findings，以及 scoped re-review 结论；可选的折叠 details 附录放原始报告。没有单独的审查评论或 checkpoint 4：final review 在 PR 创建之前运行。
 - `auto-fix-git-issue` 现在强制使用独立 worktree：readiness 门之后、brainstorming 之前，supervisor 必须通过 `superpowers:using-git-worktrees` 创建并进入 worktree（已预授权，不再询问人类）；spec、plan 和 SDD 都在其中运行，主 checkout 不再被修改。创建失败时 pipeline 停下等待人类决定，不再退化为原地工作。
+- `auto-fix-git-issue` 现在会保留交付 worktree 及其 SDD plan workspace 目录（`.superpowers/sdd/<plan>/`）供本地审计：不删除 worktree，也不执行 SDD final review 的 `rm -rf <workspace>` 清理，只有人类可以移除。
 - `auto-fix-git-issue` 现在给同步的 Issue/PR 评论加上 YAML frontmatter（`stage: <checkpoint>`、`author: LeapAide`），不再使用隐藏的 HTML 注释。
 
 ## v0.1.0 (2026-11-20)
