@@ -237,14 +237,14 @@ context: |
 context 字段：
 
 - `issue`：Issue 链接或原始文本，不得为空。
-- `repo`：project path，不得为空。
-- `workspace`：child 的工作目录绝对路径，通常是 `repo`（不是技能目录），不得为空。
+- `repo`：project path（存放 `.leap-aide` 的主 checkout），不得为空。
+- `workspace`：强制 worktree 步骤创建的 pipeline worktree（不是主 checkout，也不是技能目录），不得为空。
 - `handoff_template`：写到 `gate_out` 的 handoff 必须遵循该模板，不得为空。
 - `message_template`：回复消息的模板路径；child 写消息前先读它，按模板填写。不得为空。
 - `rulings`：supervisor 的裁决或转发的人类回答，需包含 why，brainstorming 不要对它们重新争论。允许为空。
 - `constraints`：brainstorming 必须遵守的约束，不得违反。允许为空。
 - `language`：语言要求，固定为「与 issue 一致」。
-- `spec_out`：预设的 spec 文档路径，位于 `docs/superpowers/specs/`；child 将最终 spec 写入该路径，该路径覆盖 brainstorming 的默认保存位置。
+- `spec_out`：预设的 spec 文档路径，位于 `<worktree>/docs/superpowers/specs/`；child 将最终 spec 写入该路径，该路径覆盖 brainstorming 的默认保存位置。
 - `gate_out`：预设的 handoff 文档路径，child 产生交互门时须在该路径上写入文档，严格遵循 `handoff_template`。
 
 #### writing-plans 委派
@@ -286,15 +286,15 @@ context: |
 context 字段：
 
 - `issue`：Issue 链接或原始文本，不得为空。
-- `repo`：project path，不得为空。
-- `workspace`：child 的工作目录绝对路径，通常是 `repo`（不是技能目录），不得为空。
+- `repo`：project path（存放 `.leap-aide` 的主 checkout），不得为空。
+- `workspace`：强制 worktree 步骤创建的 pipeline worktree（不是主 checkout，也不是技能目录），不得为空。
 - `handoff_template`：写到 `gate_out` 的 handoff 必须遵循该模板，不得为空。
 - `message_template`：回复消息的模板路径；child 写消息前先读它，按模板填写。不得为空。
 - `rulings`：supervisor 的裁决或转发的人类回答，需包含 why，writing-plans 不要重新争论它们。允许为空。
 - `constraints`：writing-plans 必须遵守的约束，不得违反。允许为空。
 - `language`：语言要求，固定为「与 issue 一致」。
 - `spec`：brainstorming 阶段产出的 spec 文件（`spec_out` 指定路径），是 writing-plans 的主要输入。
-- `plan_out`：预设的 plan 文档路径，位于 `docs/superpowers/plans/`；child 将最终 plan 写入该路径，该路径覆盖 writing-plans 的默认保存位置。
+- `plan_out`：预设的 plan 文档路径，位于 `<worktree>/docs/superpowers/plans/`；child 将最终 plan 写入该路径，该路径覆盖 writing-plans 的默认保存位置。
 - `gate_out`：预设的 handoff 文档路径，child 产生交互门时须在该路径上写入文档，严格遵循 `handoff_template`。
 
 ### Resume Dispatch
@@ -350,6 +350,7 @@ context: |
 
 ## 检查清单
 
+- [ ] 强制 worktree 已存在（`GIT_DIR != GIT_COMMON`），所有 `workspace` 都指向其中；主 checkout 的工作树保持不变。
 - [ ] `delegation.max_spawn_depth >= 2`；`orchestrator_enabled` 不存在或 != false（或声明 brainstorming 作者自审回退）。
 - [ ] 只有 brainstorming 需要 `role="orchestrator"`（builder-check）；writing-plans 不硬编码 `role`：按宿主版本省略或填写支持的值；`role` 不是安全边界，goal 保留「不得 delegate」。
 - [ ] supervisor 首次运行生成 `handoff-template.md` 和 `message-template.md`。

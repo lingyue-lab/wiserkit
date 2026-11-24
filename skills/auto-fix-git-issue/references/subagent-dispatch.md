@@ -237,14 +237,14 @@ context: |
 Context fields:
 
 - `issue`: Issue link or raw text; must not be empty.
-- `repo`: project path; must not be empty.
-- `workspace`: the child's absolute working directory, usually `repo` (not the skill directory); must not be empty.
+- `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
+- `workspace`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
 - `message_template`: the reply message template path; the child reads it before writing the message and follows it. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; brainstorming must not re-litigate them. May be empty.
 - `constraints`: constraints brainstorming must respect; must not be violated. May be empty.
 - `language`: language requirement, fixed to "match the issue".
-- `spec_out`: the pre-set spec document path under `docs/superpowers/specs/`; the child writes the final spec there, and this path overrides brainstorming's default location.
+- `spec_out`: the pre-set spec document path under `<worktree>/docs/superpowers/specs/`; the child writes the final spec there, and this path overrides brainstorming's default location.
 - `gate_out`: the pre-set handoff document path; the child writes the handoff there when an interaction gate arises, strictly following `handoff_template`.
 
 #### writing-plans dispatch
@@ -286,15 +286,15 @@ context: |
 Context fields:
 
 - `issue`: Issue link or raw text; must not be empty.
-- `repo`: project path; must not be empty.
-- `workspace`: the child's absolute working directory, usually `repo` (not the skill directory); must not be empty.
+- `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
+- `workspace`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
 - `message_template`: the reply message template path; the child reads it before writing the message and follows it. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; writing-plans must not re-litigate them. May be empty.
 - `constraints`: constraints writing-plans must respect; must not be violated. May be empty.
 - `language`: language requirement, fixed to "match the issue".
 - `spec`: the spec file produced by brainstorming (the path set by `spec_out`), the main input for writing-plans.
-- `plan_out`: the pre-set plan document path under `docs/superpowers/plans/`; the child writes the final plan there, and this path overrides writing-plans' default location.
+- `plan_out`: the pre-set plan document path under `<worktree>/docs/superpowers/plans/`; the child writes the final plan there, and this path overrides writing-plans' default location.
 - `gate_out`: the pre-set handoff document path; the child writes the handoff there when an interaction gate arises, strictly following `handoff_template`.
 
 ### Resume Dispatch
@@ -350,6 +350,7 @@ Key context fields:
 
 ## Checklist
 
+- [ ] The mandatory worktree exists (`GIT_DIR != GIT_COMMON`) and every `workspace` points into it; the main checkout's working tree stays untouched.
 - [ ] `delegation.max_spawn_depth >= 2`; `orchestrator_enabled` is absent or != false (or a declared brainstorming author-self-read fallback).
 - [ ] Only brainstorming needs `role="orchestrator"` (builder-check); writing-plans does not hardcode `role`: omit it or use a supported value as the host version requires; `role` is not a security boundary, and the goal keeps "do not delegate".
 - [ ] The supervisor generates `handoff-template.md` and `message-template.md` on first run.

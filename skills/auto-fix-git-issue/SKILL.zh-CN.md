@@ -15,9 +15,11 @@ description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统�
 
 **pipeline 拼装复用：** 你复用 superpowers 技能，通过构造 pipeline（`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`）完成 issue 端到端交付。按名调用原生技能，不按路径读取或改写其文本。
 
+**强制 worktree：** readiness 通过后、brainstorming 之前，必须用 `superpowers:using-git-worktrees` 创建并进入独立 worktree；本技能已预授权，不再询问人类。spec、plan 和 SDD 都在其中运行，主 checkout 的工作树不被修改。创建失败则停下问人类。创建前先读 [隔离 worktree 指南](./references/isolated-worktree.zh-CN.md)。
+
 **spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 的执行委派给 subagent；委派前先读 [subagent 委派与 gate 恢复指南](./references/subagent-dispatch.zh-CN.md)（下称委派指南），嵌套前置条件、`role` / `goal` / `context`、report handoff 与 Resume 协议均以委派指南为准。
 
-**检查点同步：** 三个检查点分别位于 brainstorming 之后、plan 之后、执行并创建 PR 之后；每个检查点按对应提示词总结当前状态，并通过 `scripts/upload_messages` 上传为 Issue/PR 评论。裁决和人类回答（Ruling）通过同一入口上传到 Issue。`scripts/upload_messages` 只是上传通道；失败时只报告脚本返回的错误，不要打印待上传内容，不重试、排队或拆分长文，也不要阻塞 pipeline。
+**检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
 
 ## 何时使用
 
@@ -78,6 +80,7 @@ digraph auto_fix_git_issue {
    "Issue text or link" [shape=parallelogram];
    readiness [label="Issue complete?", shape=diamond];
    human_exit [label="Ask the human\n(continue by branch)", fillcolor=lightyellow, style=filled, shape=box];
+   worktree [label="supervisor creates + enters isolated worktree\n(superpowers:using-git-worktrees; pre-authorized)", fillcolor=lightblue, style=filled, shape=box];
    { rank=same; readiness; human_exit; }
 
    subgraph cluster_spec {
@@ -123,17 +126,18 @@ digraph auto_fix_git_issue {
    human_exit -> readiness [label="re-evaluate after filling", constraint=false];
 
    "Issue text or link" -> readiness;
-   readiness -> delegate_brainstorming [label="yes"];
+   readiness -> worktree [label="yes"];
+   worktree -> delegate_brainstorming;
    readiness -> human_exit [label="no"];
 
    brainstorming_checkpoint [label="checkpoint 1: summarize spec + upload to Issue", fillcolor=lightblue, style=filled, shape="box"];
    brainstorming_done -> brainstorming_checkpoint -> delegate_plan;
 
    plan_checkpoint [label="checkpoint 2: summarize plan + upload to Issue", fillcolor=lightblue, style=filled, shape="box"];
-   sdd [label="supervisor runs superpowers:subagent-driven-development in its own context (finishing creates the PR)", fillcolor=lightgreen, style=filled, shape="box"];
+   sdd [label="supervisor runs superpowers:subagent-driven-development in the worktree (finishing creates the PR)", fillcolor=lightgreen, style=filled, shape="box"];
    human_help [label="Human answers (SDD / finishing interactions)", fillcolor=lightyellow, style=filled, shape="box"];
 
-   whole_checkpoint [label="checkpoint 3: summarize delivery + upload to PR", fillcolor=lightblue, style=filled, shape="box"];
+   whole_checkpoint [label="checkpoint 3: summarize delivery + final review + upload to PR", fillcolor=lightblue, style=filled, shape="box"];
    human [label="Human PR review", fillcolor=lightyellow, style=filled, shape="box"];
 
    plan_done -> plan_checkpoint -> sdd;
@@ -148,15 +152,7 @@ digraph auto_fix_git_issue {
 
 ### 检查点
 
-共有三个检查点：brainstorming 之后（checkpoint 1）、plan 之后（checkpoint 2）、执行并创建 PR 之后（checkpoint 3）。每个检查点按对应提示词生成总结，并按提示词「上传」节的命令调用一次 `scripts/upload_messages`，上传为 Issue/PR 评论。命令与提示词路径相对本技能目录；执行前先 `cd` 到该目录，或使用绝对路径。
-
-`scripts/upload_messages` 仅支持 GitHub Issue/PR；其他 Issue 系统按“未同步”处理。若没有 Issue URL、`gh` 不可用，或 `scripts/upload_messages` 返回失败，上传按“未同步”处理，其余流程照常；若 finishing 因此无法创建 PR（测试失败、forge CLI 不可用，或仓库规则要求先由人类 review），停在 checkpoint 3 之前，向人类报告并等待决定，不上传 checkpoint 3。
-
-| # | 检查点 | 提示词模板 |
-|---|--------|-----------|
-| 1 | brainstorming_checkpoint | [brainstorming-summarize-prompt.zh-CN.md](./brainstorming-summarize-prompt.zh-CN.md) |
-| 2 | plan_checkpoint | [plan-summarize-prompt.zh-CN.md](./plan-summarize-prompt.zh-CN.md) |
-| 3 | whole_checkpoint | [whole-summarize-prompt.zh-CN.md](./whole-summarize-prompt.zh-CN.md) |
+三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。checkpoint 3 的 Delivery Summary 包含 SDD final review；可选的折叠 `<details>` 附录可以放抹除敏感信息后的原始报告。提示词模板、上传目标和失败处理见 [检查点同步指南](./references/checkpoint-sync.zh-CN.md)。
 
 ### 交互门处理
 
@@ -175,7 +171,7 @@ digraph auto_fix_git_issue {
 
 **SDD 主体产生的交互（排除表格第 4 行）不在代答范围。** SDD 内部已尽可能不阻塞；若它仍然产生交互，supervisor 不代答，不预选，直接把该问题呈现给人类；人类回答后继续 SDD。
 
-supervisor 代答或向人类提问时，信息源**只有** Issue、代码库、已产出的 spec / plan、检查点总结和 `stage=triage` 评论中已记录的 Ruling、subagent 的回复报告（含 `handoff.md` 路径）——不是 supervisor 的个人偏好。
+supervisor 代答或向人类提问时，信息源**只有** Issue、代码库、已产出的 spec / plan、检查点总结和 YAML frontmatter 中 `stage: triage` 的评论里已记录的 Ruling、subagent 的回复报告（含 `handoff.md` 路径）——不是 supervisor 的个人偏好。
 
 #### 批准判据（表格第 1、2 行）
 
@@ -213,12 +209,14 @@ supervisor 代答或向人类提问时，信息源**只有** Issue、代码库�
 压缩后恢复时，以本地文件为准；Issue/PR 评论只作同步/审计。必要时读：
 
 - **最新 handoff**：`<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/recv-gates/<N>/handoff.md`。同一 session 下 `N` 最大的是最新交互；session id 丢了就找 `sessions/` 下最新目录，并按 `## Issue` 确认是当前 Issue。handoff 里有 `stage` / `kind`、`## Decisions` / `## Constraints` 和 `artifacts.spec` / `artifacts.plan`。
-- **原始 spec / plan**：路径在 handoff 的 `artifacts` 里；没有 handoff 时通常在 `docs/superpowers/specs/` 和 `docs/superpowers/plans/`。以原文件为准，handoff 的 `## Current Spec` / `## Current Plan` 只是摘要。
-- **SDD 进度**：`progress.md` 通常在 `<repo>/.superpowers/sdd/<plan 文件名>/`；PR 已创建时以 `git log` / PR 为准。
+- **worktree**：spec、plan 和 SDD 都在 worktree 中；从 handoff 的 `artifacts.spec` / `artifacts.plan` 或 pipeline 分支的 `git worktree list` 恢复路径，操作前先重新进入。`.leap-aide` 仍在 `<repo>`。
+- **原始 spec / plan**：路径在 handoff 的 `artifacts` 里；没有 handoff 时通常在 `<worktree>/docs/superpowers/specs/` 和 `<worktree>/docs/superpowers/plans/`。以原文件为准，handoff 的 `## Current Spec` / `## Current Plan` 只是摘要。
+- **SDD 进度**：`progress.md` 通常在 `<worktree>/.superpowers/sdd/<plan 文件名>/`；PR 已创建时以 `git log` / PR 为准。
 
 ## 硬性规则
 
-1. **Issue/PR 评论不要绕过上传入口**：用 `gh ... comment` 直接发总结/Ruling 会丢 `stage` 标记；统一走 `scripts/upload_messages`。
-2. **Issue/PR 评论只放摘要或 Ruling**：不要粘贴 spec/plan 全文、子代理 report、原始对话/执行日志（含 `live_transcript`）、diff 或测试日志。
+1. **不要绕过上传入口**：用 `gh ... comment` 直接发总结/Ruling 会丢 `stage` 标记；统一走 `scripts/upload_messages`。
+2. **Issue/PR 评论只放摘要或 Ruling**：不要粘贴 spec/plan 全文、其他子代理 report、原始对话/执行日志（含 `live_transcript`）、diff 或测试日志。final review 在可见的 Delivery Summary 里只做摘要；reviewer 的完整报告和 scoped re-review 报告只能放进可选的折叠 `<details>` 附录，并且必须先抹除本地绝对路径、session/delegation 标识和密钥。
 3. **SDD 账本只读（auto-fix 层）**：`progress.md` 由 SDD 维护，本管道只读，不写；以 SDD controller 身份运行时，按 SDD 自身的规则维护账本。
+4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行，主 checkout 的工作树不被修改。没有人类明确 Ruling 时，不得原地工作。
 

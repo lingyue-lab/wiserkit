@@ -15,9 +15,11 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 
 **Composed reuse:** Reuse superpowers skills by composing the pipeline (`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`) to deliver the Issue end to end. Call native skills by name; do not read or rewrite their text by path.
 
+**Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; creation is pre-authorized, with no consent question. Spec, plan, and SDD run there; the main checkout's working tree is never modified. If creation fails, stop and ask the human. See the [isolated worktree guide](./references/isolated-worktree.md).
+
 **Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [subagent delegation and gate resume guide](./references/subagent-dispatch.md) (the "delegation guide"); nesting preconditions, `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide.
 
-**Checkpoint sync:** Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Each checkpoint summarizes the current state with its prompt template and uploads it as an Issue/PR comment through `scripts/upload_messages`. Adjudications and human answers (Rulings) go through the same entry point to the Issue. `scripts/upload_messages` is only the upload channel; on failure, report only the script's error, do not print the pending content, retry, queue, or split long text, and do not block the pipeline.
+**Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
 
 ## When to use
 
@@ -78,6 +80,7 @@ digraph auto_fix_git_issue {
    "Issue text or link" [shape=parallelogram];
    readiness [label="Issue complete?", shape=diamond];
    human_exit [label="Ask the human\n(continue by branch)", fillcolor=lightyellow, style=filled, shape=box];
+   worktree [label="supervisor creates + enters isolated worktree\n(superpowers:using-git-worktrees; pre-authorized)", fillcolor=lightblue, style=filled, shape=box];
    { rank=same; readiness; human_exit; }
 
    subgraph cluster_spec {
@@ -123,17 +126,18 @@ digraph auto_fix_git_issue {
    human_exit -> readiness [label="re-evaluate after filling", constraint=false];
 
    "Issue text or link" -> readiness;
-   readiness -> delegate_brainstorming [label="yes"];
+   readiness -> worktree [label="yes"];
+   worktree -> delegate_brainstorming;
    readiness -> human_exit [label="no"];
 
    brainstorming_checkpoint [label="checkpoint 1: summarize spec + upload to Issue", fillcolor=lightblue, style=filled, shape="box"];
    brainstorming_done -> brainstorming_checkpoint -> delegate_plan;
 
    plan_checkpoint [label="checkpoint 2: summarize plan + upload to Issue", fillcolor=lightblue, style=filled, shape="box"];
-   sdd [label="supervisor runs superpowers:subagent-driven-development in its own context (finishing creates the PR)", fillcolor=lightgreen, style=filled, shape="box"];
+   sdd [label="supervisor runs superpowers:subagent-driven-development in the worktree (finishing creates the PR)", fillcolor=lightgreen, style=filled, shape="box"];
    human_help [label="Human answers (SDD / finishing interactions)", fillcolor=lightyellow, style=filled, shape="box"];
 
-   whole_checkpoint [label="checkpoint 3: summarize delivery + upload to PR", fillcolor=lightblue, style=filled, shape="box"];
+   whole_checkpoint [label="checkpoint 3: summarize delivery + final review + upload to PR", fillcolor=lightblue, style=filled, shape="box"];
    human [label="Human PR review", fillcolor=lightyellow, style=filled, shape="box"];
 
    plan_done -> plan_checkpoint -> sdd;
@@ -148,15 +152,7 @@ digraph auto_fix_git_issue {
 
 ### Checkpoints
 
-There are three checkpoints: after brainstorming (checkpoint 1), after the plan (checkpoint 2), and after execution creates the PR (checkpoint 3). Each checkpoint generates its summary with the matching prompt template and calls `scripts/upload_messages` once with the command in that prompt's Upload section to post it as an Issue/PR comment. Command and prompt paths are relative to this skill directory; cd there first or use absolute paths.
-
-`scripts/upload_messages` supports only GitHub Issues/PRs; treat other Issue systems as "not synced". If there is no Issue URL, `gh` is unavailable, or `scripts/upload_messages` fails, treat uploads as "not synced" and continue the rest of the flow; if finishing therefore cannot create the PR (tests fail, the forge CLI is unavailable, or repo rules require human review first), stop before checkpoint 3, report to the human, and wait for their decision; do not upload checkpoint 3.
-
-| # | Checkpoint | Prompt template |
-|---|------------|-----------------|
-| 1 | brainstorming_checkpoint | [brainstorming-summarize-prompt.md](./brainstorming-summarize-prompt.md) |
-| 2 | plan_checkpoint | [plan-summarize-prompt.md](./plan-summarize-prompt.md) |
-| 3 | whole_checkpoint | [whole-summarize-prompt.md](./whole-summarize-prompt.md) |
+Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Checkpoint 3's Delivery Summary includes the SDD final review; an optional collapsed `<details>` appendix may carry redacted original reports. Prompt templates, upload targets, and failure handling: [checkpoint sync guide](./references/checkpoint-sync.md).
 
 ### Gate handling
 
@@ -175,7 +171,7 @@ In this pipeline the supervisor acts as these native skills' human partner; the 
 
 **SDD body interactions (excluding row 4) are not adjudicated here.** SDD avoids blocking where it can; if it still produces an interaction, the supervisor does not adjudicate or preselect — it presents the question to the human; after the human answers, SDD continues.
 
-When the supervisor adjudicates or asks the human, the information sources are **only** the Issue, the codebase, the spec / plan already produced, checkpoint summaries and Rulings recorded in `stage=triage` comments, and the subagent's reply (including the `handoff.md` path) — not the supervisor's personal preference.
+When the supervisor adjudicates or asks the human, the information sources are **only** the Issue, the codebase, the spec / plan already produced, checkpoint summaries and Rulings recorded in comments with `stage: triage` in their YAML frontmatter, and the subagent's reply (including the `handoff.md` path) — not the supervisor's personal preference.
 
 #### Approval criteria (table rows 1-2)
 
@@ -213,11 +209,13 @@ When the readiness gate fails, a `kind: material` handoff arrives, the approval 
 On recovery, trust local files; Issue/PR comments are only for sync/audit. Read as needed:
 
 - **Latest handoff**: `<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/recv-gates/<N>/handoff.md`. Within a session, the largest `N` is the latest interaction; if the session id is lost, use the newest directory under `sessions/` and confirm the current Issue via `## Issue`. The handoff contains `stage` / `kind`, `## Decisions` / `## Constraints`, and `artifacts.spec` / `artifacts.plan`.
-- **Original spec / plan**: paths are in the handoff's `artifacts`; without a handoff, usually `docs/superpowers/specs/` and `docs/superpowers/plans/`. The original files win; `## Current Spec` / `## Current Plan` are only summaries.
-- **SDD progress**: `progress.md` is usually in `<repo>/.superpowers/sdd/<plan-file-name>/`; if the PR exists, use `git log` / the PR.
+- **Worktree**: spec, plan, and SDD live in the worktree; recover it from the handoff's `artifacts.spec` / `artifacts.plan` or `git worktree list` on the pipeline branch, and re-enter it before acting. `.leap-aide` stays in `<repo>`.
+- **Original spec / plan**: paths are in the handoff's `artifacts`; without a handoff, usually `<worktree>/docs/superpowers/specs/` and `<worktree>/docs/superpowers/plans/`. The original files win; `## Current Spec` / `## Current Plan` are only summaries.
+- **SDD progress**: `progress.md` is usually in `<worktree>/.superpowers/sdd/<plan-file-name>/`; if the PR exists, use `git log` / the PR.
 
 ## Hard rules
 
 1. **Do not bypass the upload entry point**: posting summaries/Rulings with `gh ... comment` directly loses the `stage` marker; always use `scripts/upload_messages`.
-2. **Issue/PR comments hold only summaries or Rulings**: do not paste the full spec/plan, a subagent report, raw dialogue/execution logs (including `live_transcript`), diffs, or test logs.
+2. **Issue/PR comments hold only summaries or Rulings**: do not paste the full spec/plan, other subagent reports, raw dialogue/execution logs (including `live_transcript`), diffs, or test logs. The final review is summarized in the visible Delivery Summary; its reviewer report and scoped re-review may appear only in the optional collapsed `<details>` appendix, after redacting local absolute paths, session/delegation identifiers, and secrets.
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
+4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step; the main checkout's working tree is never modified. Do not work in place without an explicit human Ruling.

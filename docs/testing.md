@@ -74,7 +74,7 @@ Proves:
 ### `tests/auto-fix-git-issue/test-upload-messages.sh`
 
 - Fake `gh` via `PATH` shielding; no network.
-- Covers the event/target matrix, hidden stage markers, visible headings, literal/file/stdin summaries, empty input, `gh` failure, and secret blocking before the CLI is invoked.
+- Covers the event/target matrix, YAML frontmatter markers (`stage`, `author`), visible headings, literal/file/stdin summaries, empty input, `gh` failure, and secret blocking before the CLI is invoked.
 
 ### `scripts/lint-shell.sh`
 

@@ -1,0 +1,29 @@
+# Bilingual-pair consistency record for isolated-worktree.md / isolated-worktree.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue/references/isolated-worktree.md
+/:
+  en: 8e2d463cea27af3f
+  zh: 408136f2be2ca195
+/isolated-worktree:
+  en: 9fae72d075ed6d4b
+  zh: fc2c3a09210ffdd8
+/isolated-worktree/rule:
+  en: 13f3d96fa90aaaa2
+  zh: 29dc37ae7b42b4e5
+/isolated-worktree/create:
+  en: 92026fd1b9624989
+  zh: bc061dd6b7d79bbc
+/isolated-worktree/working-directories-by-stage:
+  en: adf2496f5e83517e
+  zh: 67036ffbb5c15aa7
+/isolated-worktree/verify-and-recover:
+  en: 93824c4275332d74
+  zh: ce8cfa3d1b946a3d
+/isolated-worktree/failure-and-override:
+  en: 832f1cbe5fa3984e
+  zh: 0820e81b6b67550c
+/isolated-worktree/delivery-and-cleanup:
+  en: b44d5ccef130faf5
+  zh: 7cb5c5ec9a369241

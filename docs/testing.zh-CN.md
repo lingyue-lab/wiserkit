@@ -74,7 +74,7 @@ python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v
 ### `tests/auto-fix-git-issue/test-upload-messages.sh`
 
 - 通过 `PATH` 遮蔽使用假 `gh`；不访问网络。
-- 覆盖事件/目标矩阵、隐藏 stage 标记、可见标题、字面量/文件/stdin 摘要、空输入、`gh` 失败，以及调用 CLI 前的密钥阻断。
+- 覆盖事件/目标矩阵、YAML frontmatter 标记（`stage`、`author`）、可见标题、字面量/文件/stdin 摘要、空输入、`gh` 失败，以及调用 CLI 前的密钥阻断。
 
 ### `scripts/lint-shell.sh`
 

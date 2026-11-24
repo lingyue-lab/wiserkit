@@ -167,8 +167,10 @@ main() {
   log="$(cat "$GH_LOG")"
   assert_contains "$log" "ARGS: issue comment $issue_url --body-file" \
     "issue target and body file reach gh"
-  assert_contains "$log" "<!-- auto-fix-git-issue stage=brainstorming -->" \
-    "hidden stage marker is posted"
+  assert_contains "$log" "stage: brainstorming" \
+    "YAML frontmatter stage is posted"
+  assert_contains "$log" "author: LeapAide" \
+    "YAML frontmatter author is posted"
   assert_contains "$log" "## Brainstorming Summary" \
     "visible brainstorming heading is posted"
   assert_contains "$log" "Spec summary text" "summary body is posted"
@@ -181,8 +183,8 @@ main() {
   log="$(cat "$GH_LOG")"
   assert_contains "$log" "ARGS: issue comment $issue_url --body-file" \
     "issue target and body file reach gh"
-  assert_contains "$log" "<!-- auto-fix-git-issue stage=plan -->" \
-    "plan stage marker is posted"
+  assert_contains "$log" "stage: plan" \
+    "plan YAML frontmatter is posted"
   assert_contains "$log" "## Plan Summary" \
     "visible plan heading is posted"
   assert_contains "$log" "Plan summary text" "file summary body is posted"
@@ -192,8 +194,8 @@ main() {
   OUT="$(printf 'Delivery summary text\n' | "$UPLOAD" --event whole_done --pr "$pr_url" - 2>&1)" || STATUS=$?
   assert_equals "$STATUS" "0" "stdin summary posts to a PR"
   log="$(cat "$GH_LOG")"
-  assert_contains "$log" "<!-- auto-fix-git-issue stage=whole -->" \
-    "whole stage marker is posted"
+  assert_contains "$log" "stage: whole" \
+    "whole YAML frontmatter is posted"
   assert_contains "$log" "## Delivery Summary" \
     "visible delivery heading is posted"
   assert_contains "$log" "Delivery summary text" "stdin summary body is posted"
@@ -203,8 +205,8 @@ main() {
     "Ruling: use the plan as written — the Issue says so"
   assert_equals "$STATUS" "0" "triage ruling posts to an Issue"
   log="$(cat "$GH_LOG")"
-  assert_contains "$log" "<!-- auto-fix-git-issue stage=triage -->" \
-    "triage marker is posted"
+  assert_contains "$log" "stage: triage" \
+    "triage YAML frontmatter is posted"
   assert_contains "$log" "## Triage Ruling" \
     "visible triage heading is posted"
   assert_contains "$log" "Ruling: use the plan as written" "ruling body is posted"
@@ -213,8 +215,8 @@ main() {
   run_upload --stage plan --issue "$issue_url" "Legacy plan summary"
   assert_equals "$STATUS" "0" "legacy --stage alias still posts"
   log="$(cat "$GH_LOG")"
-  assert_contains "$log" "<!-- auto-fix-git-issue stage=plan -->" \
-    "legacy alias keeps the stage marker"
+  assert_contains "$log" "stage: plan" \
+    "legacy alias keeps the YAML frontmatter"
   assert_contains "$log" "## Plan Summary" \
     "legacy alias keeps the label"
 

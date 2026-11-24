@@ -7,8 +7,8 @@
   en: e3b0c44298fc1c14
   zh: e3b0c44298fc1c14
 /auto-fix-git-issue:
-  en: 45ec77503b95beb3
-  zh: 700bf5493b3a6c21
+  en: f611ac4b93fff311
+  zh: 3052b6bce1eefbd6
 /auto-fix-git-issue/when-to-use:
   en: e3b0c44298fc1c14
   zh: e3b0c44298fc1c14
@@ -25,11 +25,11 @@
   en: 33a0bebe365a3af3
   zh: 266c8229550b8cf4
 /auto-fix-git-issue/pipeline-flow/checkpoints:
-  en: 742d5dae530ccd8a
-  zh: b72884fa269d3346
+  en: fb92912f0380c72b
+  zh: 49b780a4d525c002
 /auto-fix-git-issue/pipeline-flow/gate-handling:
-  en: 4921f3073e585eca
-  zh: a96525fb14e974c1
+  en: 338e5c73309e322f
+  zh: 4481f4c00e0904c0
 /auto-fix-git-issue/pipeline-flow/gate-handling/approval-criteria-table-rows-1-2:
   en: cd529071abd667c5
   zh: 3aa97ca850ac5013
@@ -40,8 +40,8 @@
   en: 5258139ff1b358f4
   zh: ad48c807da8ed74f
 /auto-fix-git-issue/after-compaction:
-  en: 7b4cc1f8e5e48e21
-  zh: c8bbcca7b4d979d6
+  en: 72dd89afcb23f15b
+  zh: f4da7dbea71a3d15
 /auto-fix-git-issue/hard-rules:
-  en: 459c8029455c41c8
-  zh: 95ae52bb06b0a558
+  en: 561cea08959a8339
+  zh: d0217814f0d756d0

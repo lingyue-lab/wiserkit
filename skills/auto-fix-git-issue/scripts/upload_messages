@@ -22,7 +22,10 @@
 #           TEXT    literal summary text (use `--` if it starts with '-')
 #
 # The posted comment is prefixed with:
-#   <!-- auto-fix-git-issue stage=<mapped-stage> -->
+#   ---
+#   stage: <mapped-stage>
+#   author: LeapAide
+#   ---
 #   ## <label>
 #
 # Exit codes:
@@ -51,7 +54,10 @@ SUMMARY one of:
           TEXT    literal summary text (use `--` if it starts with '-')
 
 The posted comment is prefixed with:
-  <!-- auto-fix-git-issue stage=<mapped-stage> -->
+  ---
+  stage: <mapped-stage>
+  author: LeapAide
+  ---
   ## <label>
 
 Exit codes: 0 posted, 1 gh failed, 2 usage, 3 secret-like content blocked.
@@ -194,7 +200,11 @@ body="$(mktemp)"
 trap 'rm -f "$body"' EXIT
 
 {
-  printf '<!-- auto-fix-git-issue stage=%s -->\n' "$stage"
+  printf '%s\n' '---'
+  printf 'stage: %s\n' "$stage"
+  printf '%s\n' 'author: LeapAide'
+  printf '%s\n' '---'
+  printf '\n'
   printf '## %s\n\n' "$label"
   printf '%s\n' "$text"
 } >"$body"
