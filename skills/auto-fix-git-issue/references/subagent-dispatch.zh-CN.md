@@ -172,28 +172,6 @@ YAML front matter 字段说明：
 
 所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
 
-### 嵌套前置条件
-
-brainstorming 的 builder-check 需要派发子级 review，因此 dispatch 前确认：
-
-- `delegation.max_spawn_depth >= 2`（默认值 1）。
-- `delegation.orchestrator_enabled != false`（默认值 true）；若宿主版本没有该键，视为通过，不阻塞。
-
-检查命令：
-
-```bash
-hermes config get delegation.max_spawn_depth
-hermes config get delegation.orchestrator_enabled
-```
-
-修改命令（只能由 operator 执行，pipeline 不静默改配置）：
-
-```bash
-hermes config set delegation.max_spawn_depth 2
-# If the key exists and is false:
-hermes config set delegation.orchestrator_enabled true
-```
-
 ### Initial Dispatch
 
 supervisor 在 brainstorming、writing-plans 阶段的首次委派。
@@ -218,9 +196,6 @@ goal: |
   - Even if brainstorming classifies the request as a quick clear task or offers to dive in / spike, do not implement; write the design doc and raise the approval gate; implementation is started by the supervisor in SDD. Do not use the visual companion.
   - When the stage is complete, write a `kind: report` handoff and follow "write handoff -> read the context's `message_template`, write the message per the template -> end this turn".
   - The supervisor starts the next stage.
-
-  # Fallback
-  If you cannot dispatch a subagent for the builder-check review (for example, the host does not support `role: orchestrator` or nesting), do an author self-read and say so in the report.
 context: |
   issue: <url> or <text>
   repo: <repo-path>
@@ -351,7 +326,6 @@ context: |
 ## 检查清单
 
 - [ ] 强制 worktree 已存在（`GIT_DIR != GIT_COMMON`），所有 `workspace` 都指向其中；主 checkout 的工作树保持不变。
-- [ ] `delegation.max_spawn_depth >= 2`；`orchestrator_enabled` 不存在或 != false（或声明 brainstorming 作者自审回退）。
 - [ ] 只有 brainstorming 需要 `role="orchestrator"`（builder-check）；writing-plans 不硬编码 `role`：按宿主版本省略或填写支持的值；`role` 不是安全边界，goal 保留「不得 delegate」。
 - [ ] supervisor 首次运行生成 `handoff-template.md` 和 `message-template.md`。
 - [ ] initial dispatch context 含 `gate_out`、`handoff_template`、`message_template`、`rulings`、`constraints`、`workspace`。

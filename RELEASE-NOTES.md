@@ -18,6 +18,7 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue` now mandates an isolated worktree: after the readiness gate and before brainstorming, the supervisor creates and enters one via `superpowers:using-git-worktrees` (pre-authorized, no consent question); spec, plan, and SDD all run there, and the main checkout is no longer modified. Worktree creation failure stops the pipeline for a human decision instead of falling back to in-place work.
 - `auto-fix-git-issue` now retains the delivery worktree and its SDD plan workspace directory (`.superpowers/sdd/<plan>/`) for local audit; it never deletes the worktree or runs SDD's final-review `rm -rf <workspace>` cleanup, and only a human may remove them.
 - `auto-fix-git-issue` now prefixes synced Issue/PR comments with YAML frontmatter (`stage: <checkpoint>`, `author: LeapAide`) instead of a hidden HTML comment.
+- `auto-fix-git-issue` no longer treats the host's nested-delegation capability (`delegation.max_spawn_depth`, `delegation.orchestrator_enabled`) as a dispatch precondition: the delegation guide drops the check, its checklist entry, and the repeated fallback clause, so the supervisor no longer pauses to ask about host configuration. The builder-check review falls back to `superpowers:brainstorming`'s own behavior.
 
 ## v0.1.0 (2026-11-20)
 

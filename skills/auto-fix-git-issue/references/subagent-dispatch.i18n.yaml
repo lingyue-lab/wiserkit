@@ -24,9 +24,6 @@
 /subagent-delegation-and-gate-resume/dispatch:
   en: 217f448745c0a385
   zh: b95053d79e87114d
-/subagent-delegation-and-gate-resume/dispatch/nesting-precondition:
-  en: fa8ba62fe2e27f49
-  zh: a0fe05545aa1808d
 /subagent-delegation-and-gate-resume/dispatch/initial-dispatch:
   en: 61e969db904c6e69
   zh: 6a1802cc8bef8911
@@ -40,5 +37,5 @@
   en: e64d0d6ba0c9440d
   zh: 6cdb77555056d14c
 /subagent-delegation-and-gate-resume/checklist:
-  en: 1ac0f31159d208df
-  zh: 58ea333913e5a2a2
+  en: f509bfda3393761e
+  zh: 0ce405a88f2ecd00

@@ -172,28 +172,6 @@ YAML front matter fields:
 
 All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths.
 
-### Nesting precondition
-
-Brainstorming's builder-check needs to dispatch review children, so before dispatch confirm:
-
-- `delegation.max_spawn_depth >= 2` (default 1).
-- `delegation.orchestrator_enabled != false` (default true); if the host version does not have this key, treat it as passing and do not block.
-
-Check commands:
-
-```bash
-hermes config get delegation.max_spawn_depth
-hermes config get delegation.orchestrator_enabled
-```
-
-Change commands (operator only; the pipeline never changes config silently):
-
-```bash
-hermes config set delegation.max_spawn_depth 2
-# If the key exists and is false:
-hermes config set delegation.orchestrator_enabled true
-```
-
 ### Initial Dispatch
 
 The supervisor's first dispatch for the brainstorming and writing-plans stages.
@@ -218,9 +196,6 @@ goal: |
   - Even if brainstorming classifies the request as a quick clear task or offers to dive in / spike, do not implement; write the design doc and raise the approval gate; implementation is started by the supervisor in SDD. Do not use the visual companion.
   - When the stage is complete, write a `kind: report` handoff and follow "write handoff -> read the context's `message_template`, write the message per the template -> end this turn".
   - The supervisor starts the next stage.
-
-  # Fallback
-  If you cannot dispatch a subagent for the builder-check review (for example, the host does not support `role: orchestrator` or nesting), do an author self-read and say so in the report.
 context: |
   issue: <url> or <text>
   repo: <repo-path>
@@ -351,7 +326,6 @@ Key context fields:
 ## Checklist
 
 - [ ] The mandatory worktree exists (`GIT_DIR != GIT_COMMON`) and every `workspace` points into it; the main checkout's working tree stays untouched.
-- [ ] `delegation.max_spawn_depth >= 2`; `orchestrator_enabled` is absent or != false (or a declared brainstorming author-self-read fallback).
 - [ ] Only brainstorming needs `role="orchestrator"` (builder-check); writing-plans does not hardcode `role`: omit it or use a supported value as the host version requires; `role` is not a security boundary, and the goal keeps "do not delegate".
 - [ ] The supervisor generates `handoff-template.md` and `message-template.md` on first run.
 - [ ] The initial dispatch context contains `gate_out`, `handoff_template`, `message_template`, `rulings`, `constraints`, and `workspace`.

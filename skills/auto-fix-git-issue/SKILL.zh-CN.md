@@ -17,7 +17,7 @@ description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统�
 
 **强制 worktree：** readiness 通过后、brainstorming 之前，必须用 `superpowers:using-git-worktrees` 创建并进入独立 worktree；本技能已预授权，不再询问人类。spec、plan 和 SDD 都在其中运行，主 checkout 的工作树不被修改。创建失败则停下问人类。创建前先读 [隔离 worktree 指南](./references/isolated-worktree.zh-CN.md)。
 
-**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 的执行委派给 subagent；委派前先读 [subagent 委派与 gate 恢复指南](./references/subagent-dispatch.zh-CN.md)（下称委派指南），嵌套前置条件、`role` / `goal` / `context`、report handoff 与 Resume 协议均以委派指南为准。
+**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 的执行委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议均以委派指南为准。
 
 **检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
 

@@ -17,7 +17,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 
 **Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
-**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [subagent delegation and gate resume guide](./references/subagent-dispatch.md) (the "delegation guide"); nesting preconditions, `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide.
+**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [delegation guide](./references/subagent-dispatch.md); `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide.
 
 **Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
 
