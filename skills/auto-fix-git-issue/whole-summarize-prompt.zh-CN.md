@@ -94,7 +94,7 @@ The link.
 
 Human review.
 
-<!--Target 150–300 words for the visible summary. Hard cap 1,000 words. The optional <details> appendix is outside this target; keep it limited to the two reports. Write for readers with no background in this pipeline.-->
+<!--Target 150–300 words for the visible summary. Hard cap 1,000 words. The optional <details> appendix is outside this target; keep it limited to the two reports. Write for readers with no background in the repo.-->
 
 <!-- Writing guide: fill in each section's comment; remove all HTML comments (including this line) when writing the final summary. -->
 ```

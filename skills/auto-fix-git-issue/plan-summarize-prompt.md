@@ -21,7 +21,7 @@ Use this prompt at checkpoint 2 (`plan_checkpoint`), after the plan is written a
 
 Generate a markdown summary and save it to `<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_2.md`. The supervisor takes `<supervisor-session-id>` from the current session; if it is not in context and the host does not expose a session id, use `supervisor-<YYYYMMDD-HHMMSS>`.
 
-The summary is for the Issue sync only, for community readers with no background in this pipeline; compaction recovery uses `handoff.md`, so do not put local paths in the summary.
+The summary is for the Issue sync only, for community readers with no background in the repo; compaction recovery uses `handoff.md`, so do not put local paths in the summary.
 
 ```markdown
 ### Spec
@@ -34,6 +34,12 @@ A one-line recap; do not restate the full Spec.
 
 <!--
 Task/phase count, key deliverables, and the execution method.
+-->
+
+### Root cause
+
+<!--
+Root cause analysis. Only for bug report issues: include the bug trigger conditions, the trigger path, and the fix approach. Plain language, for readers with no background in the repo. Omit if the issue is not a bug report.
 -->
 
 ### Risks
@@ -52,7 +58,7 @@ Key decisions and their basis (Issue/codebase/Spec/plan). Omit if none.
 
 Execution.
 
-<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in this pipeline.-->
+<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in the repo.-->
 
 <!-- Writing guide: fill in each section's comment; remove all HTML comments (including this line) when writing the final summary. -->
 ```

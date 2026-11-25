@@ -34,6 +34,12 @@ A one-line recap; do not restate the full Spec.
 Task/phase count, key deliverables, and the execution method.
 -->
 
+### Root cause
+
+<!--
+Root cause analysis. Only for bug report issues: include the bug trigger conditions, the trigger path, and the fix approach. Plain language, for readers with no background in the repo. Omit if the issue is not a bug report.
+-->
+
 ### Risks
 
 <!--
@@ -50,7 +56,7 @@ Key decisions and their basis (Issue/codebase/Spec/plan). Omit if none.
 
 Execution.
 
-<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in this pipeline.-->
+<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in the repo.-->
 
 <!-- Writing guide: fill in each section's comment; remove all HTML comments (including this line) when writing the final summary. -->
 ```

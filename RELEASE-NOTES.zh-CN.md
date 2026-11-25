@@ -19,6 +19,8 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 现在会保留交付 worktree 及其 SDD plan workspace 目录（`.superpowers/sdd/<plan>/`）供本地审计：不删除 worktree，也不执行 SDD final review 的 `rm -rf <workspace>` 清理，只有人类可以移除。
 - `auto-fix-git-issue` 现在给同步的 Issue/PR 评论加上 YAML frontmatter（`stage: <checkpoint>`、`author: LeapAide`），不再使用隐藏的 HTML 注释。
 - `auto-fix-git-issue` 不再把宿主的嵌套委派能力（`delegation.max_spawn_depth`、`delegation.orchestrator_enabled`）当作 dispatch 前置条件：委派指南删掉了该检查、对应 checklist 项和重复的 fallback 说明，supervisor 不会再为宿主配置停下来提问。builder-check 的 review 回退到 `superpowers:brainstorming` 自身的行为。
+- `auto-fix-git-issue` checkpoint 2 的 plan 总结新增可选的 `Root cause` 小节，仅用于 bug report 类 Issue：用通俗语言说明 bug 触发条件、触发流程和修复思路；非 bug report 类 Issue 省略该小节。
+- `auto-fix-git-issue` 的三份检查点总结现在面向不了解目标仓库的读者，而不是本流程的读者：每份总结都自成一体。
 
 ## v0.1.0 (2026-11-20)
 

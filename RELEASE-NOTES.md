@@ -19,6 +19,8 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue` now retains the delivery worktree and its SDD plan workspace directory (`.superpowers/sdd/<plan>/`) for local audit; it never deletes the worktree or runs SDD's final-review `rm -rf <workspace>` cleanup, and only a human may remove them.
 - `auto-fix-git-issue` now prefixes synced Issue/PR comments with YAML frontmatter (`stage: <checkpoint>`, `author: LeapAide`) instead of a hidden HTML comment.
 - `auto-fix-git-issue` no longer treats the host's nested-delegation capability (`delegation.max_spawn_depth`, `delegation.orchestrator_enabled`) as a dispatch precondition: the delegation guide drops the check, its checklist entry, and the repeated fallback clause, so the supervisor no longer pauses to ask about host configuration. The builder-check review falls back to `superpowers:brainstorming`'s own behavior.
+- `auto-fix-git-issue` checkpoint 2's plan summary now carries an optional `Root cause` section for bug report Issues: the bug trigger conditions, the trigger path, and the fix approach, written in plain language. It is omitted for Issues that are not bug reports.
+- The three `auto-fix-git-issue` checkpoint summaries now target readers with no background in the target repository instead of readers of this pipeline: every summary stands on its own.
 
 ## v0.1.0 (2026-11-20)
 

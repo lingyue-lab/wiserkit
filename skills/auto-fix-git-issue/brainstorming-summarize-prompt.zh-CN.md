@@ -58,7 +58,7 @@ What the Spec explicitly excludes.
 
 The plan dispatch.
 
-<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in this pipeline.-->
+<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in the repo.-->
 
 <!-- Writing guide: fill in each section's comment; remove all HTML comments (including this line) when writing the final summary. -->
 ```

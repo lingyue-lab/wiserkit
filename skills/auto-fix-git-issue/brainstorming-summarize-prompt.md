@@ -23,7 +23,7 @@ Use this prompt at checkpoint 1 (`brainstorming_checkpoint`), after the `superpo
 
 Generate a markdown summary and save it to `<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_1.md`. The supervisor takes `<supervisor-session-id>` from the current session; if it is not in context and the host does not expose a session id, use `supervisor-<YYYYMMDD-HHMMSS>`.
 
-The summary is for the Issue sync only, for community readers with no background in this pipeline; compaction recovery uses `handoff.md`, so do not put local paths in the summary.
+The summary is for the Issue sync only, for community readers with no background in the repo; compaction recovery uses `handoff.md`, so do not put local paths in the summary.
 
 ```markdown
 ### Issue
@@ -60,7 +60,7 @@ What the Spec explicitly excludes.
 
 The plan dispatch.
 
-<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in this pipeline.-->
+<!--Target 150–300 words. Hard cap 1,000 words. Write for readers with no background in the repo.-->
 
 <!-- Writing guide: fill in each section's comment; remove all HTML comments (including this line) when writing the final summary. -->
 ```
