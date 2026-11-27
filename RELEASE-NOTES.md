@@ -21,6 +21,7 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue` no longer treats the host's nested-delegation capability (`delegation.max_spawn_depth`, `delegation.orchestrator_enabled`) as a dispatch precondition: the delegation guide drops the check, its checklist entry, and the repeated fallback clause, so the supervisor no longer pauses to ask about host configuration. The builder-check review falls back to `superpowers:brainstorming`'s own behavior.
 - `auto-fix-git-issue` checkpoint 2's plan summary now carries an optional `Root cause` section for bug report Issues: the bug trigger conditions, the trigger path, and the fix approach, written in plain language. It is omitted for Issues that are not bug reports.
 - The three `auto-fix-git-issue` checkpoint summaries now target readers with no background in the target repository instead of readers of this pipeline: every summary stands on its own.
+- `auto-fix-git-issue`'s worktree guide now records the cwd pitfall: the supervisor's terminal cwd persists between calls, and the SDD scripts resolve their output directory from it, so a stale cwd silently writes briefs and review packages outside the worktree. Pass `workdir=` per command and check the printed output path.
 
 ## v0.1.0 (2026-11-20)
 

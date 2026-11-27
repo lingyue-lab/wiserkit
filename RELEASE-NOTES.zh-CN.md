@@ -21,6 +21,7 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 不再把宿主的嵌套委派能力（`delegation.max_spawn_depth`、`delegation.orchestrator_enabled`）当作 dispatch 前置条件：委派指南删掉了该检查、对应 checklist 项和重复的 fallback 说明，supervisor 不会再为宿主配置停下来提问。builder-check 的 review 回退到 `superpowers:brainstorming` 自身的行为。
 - `auto-fix-git-issue` checkpoint 2 的 plan 总结新增可选的 `Root cause` 小节，仅用于 bug report 类 Issue：用通俗语言说明 bug 触发条件、触发流程和修复思路；非 bug report 类 Issue 省略该小节。
 - `auto-fix-git-issue` 的三份检查点总结现在面向不了解目标仓库的读者，而不是本流程的读者：每份总结都自成一体。
+- `auto-fix-git-issue` 的 worktree 指南现在记录了 cwd 陷阱：supervisor 终端的 cwd 会在多次调用之间保持，SDD 脚本按它解析输出目录，cwd 过期就会把 brief / review package 静默写到 worktree 之外。每条命令显式传 `workdir=`，并检查打印出的输出路径。
 
 ## v0.1.0 (2026-11-20)
 
