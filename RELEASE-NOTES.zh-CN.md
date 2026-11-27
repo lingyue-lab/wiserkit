@@ -22,6 +22,7 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` checkpoint 2 的 plan 总结新增可选的 `Root cause` 小节，仅用于 bug report 类 Issue：用通俗语言说明 bug 触发条件、触发流程和修复思路；非 bug report 类 Issue 省略该小节。
 - `auto-fix-git-issue` 的三份检查点总结现在面向不了解目标仓库的读者，而不是本流程的读者：每份总结都自成一体。
 - `auto-fix-git-issue` 的 worktree 指南现在记录了 cwd 陷阱：supervisor 终端的 cwd 会在多次调用之间保持，SDD 脚本按它解析输出目录，cwd 过期就会把 brief / review package 静默写到 worktree 之外。每条命令显式传 `workdir=`，并检查打印出的输出路径。
+- `auto-fix-git-issue` 的 subagent dispatch goal 现在明确写出回复契约：child 的最终消息就是 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path` 四个小节，小节之外不写任何内容，以回复正文而不是文件的形式写出；`## Supplement` 只放 handoff 里没有的、对本次裁决有影响的关键事实。消息模板同样带上了这份契约。
 
 ## v0.1.0 (2026-11-20)
 

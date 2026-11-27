@@ -23,8 +23,8 @@ Shared by all subagent dispatches.
 **When a child needs a human answer or approval:**
 
 1. Write the handoff to the path in the context's `gate_out` (create the parent directory with `mkdir -p` if needed). One handoff carries one gate.
-2. End this turn.
-3. Write the message to the supervisor in this format (delete the template's HTML comments in the final message):
+2. Write the message to the supervisor in this format (delete the template's HTML comments in the final message).
+3. End this turn — the message is the last thing you write.
 
 ```markdown
 ## Kind
@@ -36,7 +36,13 @@ Write the `kind` from `handoff.md` front matter, one line: `kind: ...`
 ## Gate
 
 <!--
-Write the full content of `handoff.md`'s `## Gate` section. Copy only the content; do not repeat the heading.
+Write the full content of `handoff.md`'s `## Gate` section. Copy only the content; do not repeat the heading. The handoff definition says what that section holds per kind; write exactly that.
+-->
+
+## Supplement
+
+<!--
+Other important supplement: decision-relevant facts that the handoff file does not already hold, for example a missing fact, a risk, or a consequence of the answer.
 -->
 
 ## Handoff Path
@@ -44,9 +50,16 @@ Write the full content of `handoff.md`'s `## Gate` section. Copy only the conten
 <!--
 Write the `handoff.md` path, one line: `gate_out: ...`
 -->
+
+<!--
+Reply contract: your final reply contains ONLY the four sections above, in this order, and nothing outside them.
+Write the reply as your reply text, not into a file.
+`## Supplement` carries only decision-relevant facts that the handoff file does not already hold.
+Delete every HTML comment, including this one.
+-->
 ```
 
-On receiving a gate, the supervisor first verifies that the file at `Handoff Path` exists and its front matter is readable; if it is missing or unreadable, do not guess — report to the human or re-dispatch the child.
+On receiving a gate, the supervisor first verifies that the file at `Handoff Path` exists and its front matter is readable; if the reply names no path, use the `gate_out` path set at dispatch time. If the file is missing or unreadable, do not guess — report to the human or re-dispatch the child.
 
 On first run, the supervisor writes the above to `<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/message-template.md`, then passes that path as `message_template` in every dispatch context.
 
@@ -59,7 +72,7 @@ On first run, the supervisor writes the above to `<repo>/.leap-aide/auto-fix-git
 | `material` | Material gap | **Do not self-answer**; ask the human, record and upload the answer, then resume a new child with the answer as `answer` |
 | `report` | Child's final conclusion | **Do not resume**; run the matching checkpoint and proceed to the next stage |
 
-The supervisor's basis: the child's message (`## Kind` / `## Gate` / `## Handoff Path`) + Issue / codebase / spec / plan / recorded Rulings. If the message is incomplete, use `handoff.md`'s front matter and `## Gate` section. If more basis is needed, read `## Impact`, `## Decisions`, and `## Constraints`. `handoff.md` is mainly for the new child to resume; the supervisor does not read the whole file every time to save context.
+The supervisor's basis: the child's message (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`) + Issue / codebase / spec / plan / recorded Rulings. If the message is incomplete, use `handoff.md`'s front matter and `## Gate` section. If more basis is needed, read `## Impact`, `## Decisions`, and `## Constraints`. `handoff.md` is mainly for the new child to resume; the supervisor does not read the whole file every time to save context.
 
 ### handoff definition
 
@@ -186,7 +199,11 @@ goal: |
 
   # Gate
   Trigger: a human answer or approval is needed, or the task is complete.
-  - Gate flow: write the handoff to the context's `gate_out` (strictly following the context's `handoff_template`) -> read the context's `message_template`, write the message per the template (delete the template's HTML comments) -> end this turn.
+  - Gate flow, in order:
+    1. Write the handoff file to the context's `gate_out` (strictly following the context's `handoff_template`; the handoff file carries the substance).
+    2. Read the context's `message_template`.
+    3. Write your reply per the "# Reply contract" section below.
+    4. End this turn.
   - Do not use clarify / send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
@@ -194,8 +211,18 @@ goal: |
   # Stage boundary
   - Do not invoke the next stage before or after final approval (this dispatch's stage boundary overrides the native skill's instruction to invoke the next stage after approval).
   - Even if brainstorming classifies the request as a quick clear task or offers to dive in / spike, do not implement; write the design doc and raise the approval gate; implementation is started by the supervisor in SDD. Do not use the visual companion.
-  - When the stage is complete, write a `kind: report` handoff and follow "write handoff -> read the context's `message_template`, write the message per the template -> end this turn".
+  - When the stage is complete, write a `kind: report` handoff, then reply per the "# Reply contract" section and end this turn.
   - The supervisor starts the next stage.
+
+  # Reply contract
+  Your reply text is the only channel back to the supervisor, and the supervisor reads it by heading.
+  - Write exactly four sections, in this order, and nothing outside them: `## Kind`, `## Gate`, `## Supplement`, `## Handoff Path`.
+  - `## Kind`: one line, the `kind` value from the handoff front matter (for example `kind: approval`).
+  - `## Gate`: the full content of the handoff's `## Gate` section, content only, no heading. The handoff definition says what that section holds per kind; write exactly that and nothing more.
+  - `## Supplement`: only what the supervisor needs to adjudicate this gate and cannot get from the handoff file, for example a missing fact, a risk, or a consequence of the answer.
+  - `## Handoff Path`: one line, the handoff file path.
+  - No other heading or prose: no preamble, no closing remarks, no HTML comments, and no sections such as "What I did", "Files created", or "Issues".
+  - Write the reply as your reply text, not into a file. Then end the turn.
 context: |
   issue: <url> or <text>
   repo: <repo-path>
@@ -215,7 +242,7 @@ Context fields:
 - `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
 - `workspace`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
-- `message_template`: the reply message template path; the child reads it before writing the message and follows it. Must not be empty.
+- `message_template`: the reply message template path; the child reads it before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; brainstorming must not re-litigate them. May be empty.
 - `constraints`: constraints brainstorming must respect; must not be violated. May be empty.
 - `language`: language requirement, fixed to "match the issue".
@@ -232,18 +259,32 @@ goal: |
 
   # Gate
   Trigger: a human answer or approval is needed, or the task is complete.
-  - Gate flow: write the handoff to the context's `gate_out` (strictly following the context's `handoff_template`) -> read the context's `message_template`, write the message per the template (delete the template's HTML comments) -> end this turn.
+  - Gate flow, in order:
+    1. Write the handoff file to the context's `gate_out` (strictly following the context's `handoff_template`; the handoff file carries the substance).
+    2. Read the context's `message_template`.
+    3. Write your reply per the "# Reply contract" section below.
+    4. End this turn.
   - Do not use clarify / send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
   # Stage boundary
   - Do not invoke the next stage before or after final approval (this dispatch's stage boundary overrides the native skill's instruction to invoke the next stage after approval).
-  - When the stage is complete, write a `kind: report` handoff and follow "write handoff -> read the context's `message_template`, write the message per the template -> end this turn".
+  - When the stage is complete, write a `kind: report` handoff, then reply per the "# Reply contract" section and end this turn.
   - The supervisor starts the next stage.
 
   # Constraint
   Do not delegate during execution.
+
+  # Reply contract
+  Your reply text is the only channel back to the supervisor, and the supervisor reads it by heading.
+  - Write exactly four sections, in this order, and nothing outside them: `## Kind`, `## Gate`, `## Supplement`, `## Handoff Path`.
+  - `## Kind`: one line, the `kind` value from the handoff front matter (for example `kind: approval`).
+  - `## Gate`: the full content of the handoff's `## Gate` section, content only, no heading. The handoff definition says what that section holds per kind; write exactly that and nothing more.
+  - `## Supplement`: only what the supervisor needs to adjudicate this gate and cannot get from the handoff file, for example a missing fact, a risk, or a consequence of the answer.
+  - `## Handoff Path`: one line, the handoff file path.
+  - No other heading or prose: no preamble, no closing remarks, no HTML comments, and no sections such as "What I did", "Files created", or "Issues".
+  - Write the reply as your reply text, not into a file. Then end the turn.
 context: |
   issue: <url> or <text>
   repo: <repo-path>
@@ -264,7 +305,7 @@ Context fields:
 - `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
 - `workspace`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
-- `message_template`: the reply message template path; the child reads it before writing the message and follows it. Must not be empty.
+- `message_template`: the reply message template path; the child reads it before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; writing-plans must not re-litigate them. May be empty.
 - `constraints`: constraints writing-plans must respect; must not be violated. May be empty.
 - `language`: language requirement, fixed to "match the issue".
@@ -289,19 +330,33 @@ goal: |
 
   # Gate
   Trigger: a human answer or approval is needed, or the task is complete.
-  - Gate flow: write the handoff to the context's `gate_out` (strictly following the context's `handoff_template`) -> read the context's `message_template`, write the message per the template (delete the template's HTML comments) -> end this turn.
+  - Gate flow, in order:
+    1. Write the handoff file to the context's `gate_out` (strictly following the context's `handoff_template`; the handoff file carries the substance).
+    2. Read the context's `message_template`.
+    3. Write your reply per the "# Reply contract" section below.
+    4. End this turn.
   - Do not use clarify / send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
   # Stage boundary
   - Do not invoke the next stage before or after final approval (this dispatch's stage boundary overrides the native skill's instruction to invoke the next stage after approval).
-  - When the stage is complete, write a `kind: report` handoff and follow "write handoff -> read the context's `message_template`, write the message per the template -> end this turn".
+  - When the stage is complete, write a `kind: report` handoff, then reply per the "# Reply contract" section and end this turn.
   - The supervisor starts the next stage.
 
   # Constraints
   - If stage is writing-plans, do not delegate.
   - Do not re-litigate decisions recorded in the context's `gate_answered` `## Decisions`.
+
+  # Reply contract
+  Your reply text is the only channel back to the supervisor, and the supervisor reads it by heading.
+  - Write exactly four sections, in this order, and nothing outside them: `## Kind`, `## Gate`, `## Supplement`, `## Handoff Path`.
+  - `## Kind`: one line, the `kind` value from the handoff front matter (for example `kind: approval`).
+  - `## Gate`: the full content of the handoff's `## Gate` section, content only, no heading. The handoff definition says what that section holds per kind; write exactly that and nothing more.
+  - `## Supplement`: only what the supervisor needs to adjudicate this gate and cannot get from the handoff file, for example a missing fact, a risk, or a consequence of the answer.
+  - `## Handoff Path`: one line, the handoff file path.
+  - No other heading or prose: no preamble, no closing remarks, no HTML comments, and no sections such as "What I did", "Files created", or "Issues".
+  - Write the reply as your reply text, not into a file. Then end the turn.
 context: |
   repo: <repo-path>
   workspace: <workspace-path>
@@ -321,7 +376,7 @@ Key context fields:
 - `gate_answered` is self-contained for Issue / spec / plan: the child gets `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts` from it.
 - `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. Pass `null` when the supervisor does not have it.
 - `handoff_template`: the new child's `gate_out` handoff must follow this template.
-- `message_template`: the new child reads this template before writing the message and follows it. Must not be empty.
+- `message_template`: the new child reads this template before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 
 ## Checklist
 
@@ -330,7 +385,7 @@ Key context fields:
 - [ ] The supervisor generates `handoff-template.md` and `message-template.md` on first run.
 - [ ] The initial dispatch context contains `gate_out`, `handoff_template`, `message_template`, `rulings`, `constraints`, and `workspace`.
 - [ ] The resume dispatch context contains `gate_answered`, `answer`, `gate_out`, `live_transcript`, `handoff_template`, and `message_template`; Issue / spec / plan are self-contained in `gate_answered`.
-- [ ] The child writes `handoff.md` before ending the turn, then writes the message per `message_template` (`## Kind` / `## Gate` / `## Handoff Path`, without HTML comments).
-- [ ] On a gate: first verify the file at `Handoff Path` exists and its front matter is readable; if missing or unreadable, report to the human or re-dispatch. Then read the message's `## Kind` / `## Gate` / `## Handoff Path`; for more basis, read the `handoff.md` `## Impact` / `## Decisions` / `## Constraints` sections; `material` must not be self-answered — ask the human and resume with the answer as `answer`; `report` is not resumed.
+- [ ] The child writes `handoff.md` before ending the turn, then writes the reply per `message_template` (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`, without HTML comments, nothing outside them).
+- [ ] On a gate: first verify the file at `Handoff Path` exists and its front matter is readable; if missing or unreadable, report to the human or re-dispatch. Then read the message's `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`; for more basis, read the `handoff.md` `## Impact` / `## Decisions` / `## Constraints` sections; `material` must not be self-answered — ask the human and resume with the answer as `answer`; `report` is not resumed.
 - [ ] All delegated children's goals forbid `clarify` / `send_message`.
 - [ ] Resume uses separate `gate_answered` / `gate_out` paths, independent of each other.

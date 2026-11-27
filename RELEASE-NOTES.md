@@ -22,6 +22,7 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue` checkpoint 2's plan summary now carries an optional `Root cause` section for bug report Issues: the bug trigger conditions, the trigger path, and the fix approach, written in plain language. It is omitted for Issues that are not bug reports.
 - The three `auto-fix-git-issue` checkpoint summaries now target readers with no background in the target repository instead of readers of this pipeline: every summary stands on its own.
 - `auto-fix-git-issue`'s worktree guide now records the cwd pitfall: the supervisor's terminal cwd persists between calls, and the SDD scripts resolve their output directory from it, so a stale cwd silently writes briefs and review packages outside the worktree. Pass `workdir=` per command and check the printed output path.
+- `auto-fix-git-issue`'s subagent dispatch goals now state the reply contract explicitly: the child's final message is exactly the `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path` template with nothing outside it, written as the reply text rather than into a file. `## Supplement` carries only decision-relevant facts the handoff does not already hold. The message template carries the same contract.
 
 ## v0.1.0 (2026-11-20)
 
