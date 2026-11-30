@@ -384,7 +384,7 @@ context: |
 
 在结果返回之前，禁止提前查看 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的进度文件（包括 `tail`、`grep`、`cat`、`head`、`less`、`read_file` 和 `sleep` 轮询）。提前查看会绕过 gate 协议，也会让本轮 turn 迟迟不结束，进一步推迟结果投递。
 
-dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。child 结果返回后，supervisor 可以读取 transcript 用于调试。
+dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，turn 可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。child 结果返回后，supervisor 可以读取 transcript 用于调试。
 
 ## 检查清单
 

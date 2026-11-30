@@ -384,7 +384,7 @@ After a successful dispatch, the child runs in the background; its final result 
 
 Before the result arrives, do not read or poll `live_transcript` or the progress files under `<HERMES_HOME>/cache/delegation/live/` (including `tail`, `grep`, `cat`, `head`, `less`, `read_file`, and `sleep` loops). Reading early bypasses the gate protocol and keeps the turn open, further delaying the result.
 
-After the dispatch returns, if you have no independent work, end the turn immediately; do not keep it open just to wait for or monitor the child. If you have independent work, you may continue, but the child's result still arrives only after the turn ends. After the child's result has been delivered, the supervisor may read the transcript for debugging.
+After the dispatch returns, if you have no independent work, end the turn immediately; do not keep it open just to wait for or monitor the child. If you have independent work, the turn may continue, but the child's result still arrives only after the turn ends. After the child's result has been delivered, the supervisor may read the transcript for debugging.
 
 ## Checklist
 
