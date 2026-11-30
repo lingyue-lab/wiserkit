@@ -185,20 +185,6 @@ YAML front matter 字段说明：
 
 所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
 
-### 派发后：STOP
-
-**每次后台委派（Initial 与 Resume）后立即结束本轮 turn。** dispatch 工具已经启动了 child；工具返回后，你唯一要做的是一条不含任何 tool call 的最终消息，例如：`Dispatched <stage> child; ending this turn until its gate/report arrives.`，然后结束本轮 turn。如果 dispatch 调用本身失败，处理该错误；child 启动后即适用本 STOP 规则。
-
-- 不要等待、轮询、`tail`、`grep`、`cat`、`head`、`less`、`read_file`，或以任何方式打开 child 的 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的文件。包括 `sleep N; ...` 循环和「只看一眼是否完成」的读取。
-- dispatch 返回后不要调用 `terminal`、`read_file` 或任何其他工具。任何 tool call 都会让本轮 turn 保持开启。
-- dispatch 结果里的 `live_transcripts` 提示是给 Resume child 的，不是给 supervisor 的。本 skill 覆盖该提示，不要跟随它。
-- 宿主不会把异步完成消息插入正在运行的 turn。child 的 gate/report 只会在本轮 turn 结束后作为新的 turn 投递。结束 turn 才是接收消息的方式，不是放弃 child。
-- dispatch 结果已经确认 child 已启动。child 失败时宿主会报告；监控不会让它更快完成。
-- 只有在收到已投递的 gate/report 要求时才重新派发，不要因为自己监控了而重派。不要为了确认重派后的 child 是否收到新 scope 而监控；dispatch context 就是它的输入，下一次 gate/report 才是唯一需要的确认。
-- 提前从 transcript 读到结果并据此行动会绕过 gate 协议。
-
-如果你正准备对 `live_transcript` 运行 `sleep`、`tail`、`grep` 或 `read_file`，停下：这正是本条规则禁止的行为。
-
 ### Initial Dispatch
 
 supervisor 在 brainstorming、writing-plans 阶段的首次委派。
@@ -388,9 +374,19 @@ context: |
 - `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `gate_answered` 自包含 Issue / spec / plan：child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息。
-- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它只供 Resume child 使用，supervisor 不得读取。supervisor 拿不到时传 `null`。
+- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它只供 Resume child 使用；supervisor 不得在 child 结果返回之前提前查看。supervisor 拿不到时传 `null`。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。
 - `message_template`：新 child 写回复前先读该模板，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
+
+### child 结果返回
+
+委派成功后，child 在后台运行；它的最终结果会以异步方式、作为新的 turn 投递——只有本轮 turn 结束且 supervisor 空闲后才会到达。
+
+在结果返回之前，禁止提前查看 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的进度文件（包括 `tail`、`grep`、`cat`、`head`、`less`、`read_file` 和 `sleep` 轮询）。提前查看会绕过 gate 协议，也会让本轮 turn 迟迟不结束，进一步推迟结果投递。
+
+dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。
+
+dispatch 结果里的 `live_transcripts` 提示是给 Resume child 的，不是给 supervisor 的；本 skill 覆盖该提示。
 
 ## 检查清单
 
@@ -403,4 +399,4 @@ context: |
 - [ ] 收到 gate：先确认 `Handoff Path` 指向的文件存在且 front matter 可读；缺失或不可读时向人类报告或重派。再看消息中的 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`；需要更多依据时读 `handoff.md` 的 `## Impact` / `## Decisions` / `## Constraints` 段；`material` 不得自行代答，向人类提问并把回答作为 `answer` resume；`report` 不 resume。
 - [ ] 所有 delegated child 的 goal 都禁止 `clarify` / `send_message`。
 - [ ] resume 用 `gate_answered` / `gate_out` 两个路径，相互独立。
-- [ ] dispatch 工具返回后，下一条 assistant 输出不含任何 tool call 并结束本轮 turn；不对 `live_transcript` 执行 `sleep`、`tail`、`grep`、`cat`、`read_file` 或其他读取。
+- [ ] dispatch 返回后，在 child 结果返回之前不提前查看 `live_transcript`；没有独立工作时立即结束本轮 turn。

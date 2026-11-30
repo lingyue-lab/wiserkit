@@ -17,7 +17,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 
 **Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
-**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [delegation guide](./references/subagent-dispatch.md); `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide. After the dispatch call returns, STOP: end the turn with no further tool calls; never monitor the child.
+**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [delegation guide](./references/subagent-dispatch.md); `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide. After a dispatch, do not read `live_transcript` before the child's result arrives; end the turn when you have no independent work.
 
 **Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
 
@@ -220,4 +220,4 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step. Do not work in place without an explicit human Ruling.
 5. **Retain the worktree and SDD workspace**: never delete the worktree or `.superpowers/sdd/<plan>/`; they hold the audit log. Only a human may remove them.
-6. **End the turn after a background dispatch**: no tool calls after the dispatch returns; do not poll or read `live_transcript`; the gate/report starts a new turn after this one ends.
+6. **Do not read the child transcript early**: after a dispatch, do not read or poll `live_transcript` before the child's result arrives; end the turn when you have no independent work.
