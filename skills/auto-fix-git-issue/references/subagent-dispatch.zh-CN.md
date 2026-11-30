@@ -374,7 +374,7 @@ context: |
 - `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `gate_answered` 自包含 Issue / spec / plan：child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息。
-- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它只供 Resume child 使用；supervisor 不得在 child 结果返回之前提前查看。supervisor 拿不到时传 `null`。
+- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它会在 Resume 时传给 child；supervisor 不得在 child 结果返回之前提前查看，结果返回后可以读取用于调试。supervisor 拿不到时传 `null`。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。
 - `message_template`：新 child 写回复前先读该模板，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
 
@@ -384,9 +384,7 @@ context: |
 
 在结果返回之前，禁止提前查看 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的进度文件（包括 `tail`、`grep`、`cat`、`head`、`less`、`read_file` 和 `sleep` 轮询）。提前查看会绕过 gate 协议，也会让本轮 turn 迟迟不结束，进一步推迟结果投递。
 
-dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。
-
-dispatch 结果里的 `live_transcripts` 提示是给 Resume child 的，不是给 supervisor 的；本 skill 覆盖该提示。
+dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，turn 可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。child 结果返回后，supervisor 可以读取 transcript 用于调试。
 
 ## 检查清单
 

@@ -374,7 +374,7 @@ Key context fields:
 - `gate_answered` / `gate_out`: `gate_answered` is the handled old gate this resume answers; `gate_out` is the pre-set new handoff path where the new child writes when a new interaction gate arises. They are independent; never overwrite each other.
 - `answer`: the supervisor's answer to `gate_answered`, or the forwarded human answer; the child resumes from it. Must not be empty.
 - `gate_answered` is self-contained for Issue / spec / plan: the child gets `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts` from it.
-- `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. It is for the Resume child only; the supervisor must not read it before the child's result arrives. Pass `null` when the supervisor does not have it.
+- `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. It is passed to the Resume child; the supervisor must not read it before the child's result arrives, and may read it for debugging after that. Pass `null` when the supervisor does not have it.
 - `handoff_template`: the new child's `gate_out` handoff must follow this template.
 - `message_template`: the new child reads this template before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 
@@ -384,9 +384,7 @@ After a successful dispatch, the child runs in the background; its final result 
 
 Before the result arrives, do not read or poll `live_transcript` or the progress files under `<HERMES_HOME>/cache/delegation/live/` (including `tail`, `grep`, `cat`, `head`, `less`, `read_file`, and `sleep` loops). Reading early bypasses the gate protocol and keeps the turn open, further delaying the result.
 
-After the dispatch returns, if you have no independent work, end the turn immediately; do not keep it open just to wait for or monitor the child. If you have independent work, you may continue, but the child's result still arrives only after the turn ends.
-
-The dispatch result's `live_transcripts` hint is for the Resume child, not for the supervisor; this skill overrides it.
+After the dispatch returns, if you have no independent work, end the turn immediately; do not keep it open just to wait for or monitor the child. If you have independent work, the turn may continue, but the child's result still arrives only after the turn ends. After the child's result has been delivered, the supervisor may read the transcript for debugging.
 
 ## Checklist
 
