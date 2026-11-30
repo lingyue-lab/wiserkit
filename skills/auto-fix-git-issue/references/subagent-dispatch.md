@@ -391,4 +391,4 @@ Key context fields:
 - [ ] On a gate: first verify the file at `Handoff Path` exists and its front matter is readable; if missing or unreadable, report to the human or re-dispatch. Then read the message's `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`; for more basis, read the `handoff.md` `## Impact` / `## Decisions` / `## Constraints` sections; `material` must not be self-answered — ask the human and resume with the answer as `answer`; `report` is not resumed.
 - [ ] All delegated children's goals forbid `clarify` / `send_message`.
 - [ ] Resume uses separate `gate_answered` / `gate_out` paths, independent of each other.
-- [ ] The supervisor ends its turn immediately after every background dispatch (Initial and Resume), without waiting, polling, or reading `live_transcript`; gates and reports are handled only when delivered as new turns.
+- [ ] The supervisor ends its turn immediately after every background dispatch (Initial and Resume), without waiting, polling, or reading `live_transcript`.
