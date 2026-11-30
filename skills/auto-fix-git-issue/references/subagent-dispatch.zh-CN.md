@@ -185,7 +185,7 @@ YAML front matter 字段说明：
 
 所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
 
-**每次后台委派（Initial 与 Resume）后立即结束本轮 turn。** supervisor 不得等待、轮询、`tail` 或读取 child 的 `live_transcript`（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`），即使 dispatch 结果里给出了 `live_transcripts` 并提示可以 tail 也不行。child 的 gate/report 只在 supervisor 空闲时才会被投递（作为新的 user turn）；supervisor 收到该消息投递后才校验并裁决。持续轮询会让 supervisor 一直不空闲，导致 child 消息投递、决策被滞后。而且 supervisor 可能提前从 transcript 读到结果，在 gate 消息送达前就批准或派发下一阶段，从而绕过 gate 协议。
+**每次后台委派（Initial 与 Resume）后立即结束本轮 turn。** supervisor 不得等待、轮询、`tail` 或读取 child 的 `live_transcript`（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`），即使 dispatch 结果里给出了 `live_transcripts` 并提示可以 tail 也不行。child 的 gate/report 只在 supervisor 空闲时（turn 已结束）才会被投递（启动新 turn）；supervisor 收到该消息投递后才校验并裁决。持续轮询会让 supervisor 一直不空闲，导致 child 消息投递、决策被滞后。而且 supervisor 可能提前从 transcript 读到结果，在 gate 消息送达前就批准或派发下一阶段，从而绕过 gate 协议。
 
 ### Initial Dispatch
 

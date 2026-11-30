@@ -218,7 +218,7 @@ supervisor 代答或向人类提问时，信息源**只有** Issue、代码库�
 1. **不要绕过上传入口**：用 `gh ... comment` 直接发总结/Ruling 会丢 `stage` 标记；统一走 `scripts/upload_messages`。
 2. **Issue/PR 评论只放摘要或 Ruling**：不要粘贴 spec/plan 全文、其他子代理 report、原始对话/执行日志（含 `live_transcript`）、diff 或测试日志。final review 在可见的 Delivery Summary 里只做摘要；reviewer 的完整报告和 scoped re-review 报告只能放进可选的折叠 `<details>` 附录，并且必须先抹除本地绝对路径、session/delegation 标识和密钥。
 3. **SDD 账本只读（auto-fix 层）**：`progress.md` 由 SDD 维护，本管道只读，不写；以 SDD controller 身份运行时，按 SDD 自身的规则维护账本。
-4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行，主 checkout 的工作树不被修改。没有人类明确 Ruling 时，不得原地工作。
+4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行。没有人类明确 Ruling 时，不得原地工作。
 5. **保留 worktree 和 SDD workspace**：不得删除 worktree 或 `.superpowers/sdd/<plan>/`；它们保存审计日志，只有人类可以移除。
-6. **派发后台 child 后立即结束本轮 turn**：不要轮询或读取 `live_transcript`；gate/report 会作为新的 turn 到达。
+6. **派发后台 child 后立即结束本轮 turn**：不要轮询或读取 `live_transcript`；gate/report 在当前 turn 结束后被投递并启动新 turn。
 
