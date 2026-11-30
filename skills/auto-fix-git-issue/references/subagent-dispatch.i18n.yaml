@@ -22,8 +22,11 @@
   en: 92c7e516d0bd89be
   zh: 41e9d7dd30da6e90
 /subagent-delegation-and-gate-resume/dispatch:
-  en: f7ef093ee41b0644
-  zh: e477f4db23ab685b
+  en: 217f448745c0a385
+  zh: b95053d79e87114d
+/subagent-delegation-and-gate-resume/dispatch/after-the-dispatch-call-stop:
+  en: cbc9eef3c727e470
+  zh: 80b02f80816e5d8a
 /subagent-delegation-and-gate-resume/dispatch/initial-dispatch:
   en: 61e969db904c6e69
   zh: 6a1802cc8bef8911
@@ -34,8 +37,8 @@
   en: 6a726686d962ed1d
   zh: d477b9d597273084
 /subagent-delegation-and-gate-resume/dispatch/resume-dispatch:
-  en: e166e032c55abbe2
-  zh: 6fc773c204a7123f
+  en: fc566f6d50536d0f
+  zh: b217bfe613f90033
 /subagent-delegation-and-gate-resume/checklist:
-  en: a97c321fa19c20cd
-  zh: 82aec8f0b27d038f
+  en: 9814e38c8647472b
+  zh: cefc3950c3ba4b49

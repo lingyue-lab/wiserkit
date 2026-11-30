@@ -17,7 +17,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 
 **Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
-**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [delegation guide](./references/subagent-dispatch.md); `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide.
+**Spec/plan subagent delegation:** Delegate execution of `superpowers:brainstorming` and `superpowers:writing-plans` to subagents. Before delegating, read the [delegation guide](./references/subagent-dispatch.md); `role` / `goal` / `context`, report handoff, and Resume protocol follow that guide. After the dispatch call returns, STOP: end the turn with no further tool calls; never monitor the child.
 
 **Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
 
@@ -148,7 +148,7 @@ digraph auto_fix_git_issue {
 }
 ```
 
-> The graph shows the main flow/branches only; criteria, the `handoff.md`/message protocol, and checkpoint details are below and in the guide. Human answers are handled by trigger point: spec/plan forward to a Resume child, SDD continues directly, readiness fills the Issue, finishing continues.
+> The graph shows the main flow/branches only; criteria, the `handoff.md`/message protocol, and checkpoint details are below and in the guide.
 
 ### Checkpoints
 
@@ -220,4 +220,4 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step. Do not work in place without an explicit human Ruling.
 5. **Retain the worktree and SDD workspace**: never delete the worktree or `.superpowers/sdd/<plan>/`; they hold the audit log. Only a human may remove them.
-6. **End the turn after a background dispatch**: do not poll or read `live_transcript`; the gate/report is delivered after this turn ends and starts a new turn.
+6. **End the turn after a background dispatch**: no tool calls after the dispatch returns; do not poll or read `live_transcript`; the gate/report starts a new turn after this one ends.

@@ -17,7 +17,7 @@ description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统�
 
 **强制 worktree：** readiness 通过后、brainstorming 之前，必须用 `superpowers:using-git-worktrees` 创建并进入独立 worktree；本技能已预授权，不再询问人类。spec、plan 和 SDD 都在其中运行，主 checkout 的工作树不被修改。创建失败则停下问人类。创建前先读 [隔离 worktree 指南](./references/isolated-worktree.zh-CN.md)。
 
-**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 的执行委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议均以委派指南为准。
+**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 的执行委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议均以委派指南为准。dispatch 返回后 STOP：立即结束本轮 turn，不再发起任何 tool call；绝不监控 child。
 
 **检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
 
@@ -148,7 +148,7 @@ digraph auto_fix_git_issue {
 }
 ```
 
-> 图只表达主流程/分支；判据、`handoff.md`/消息协议、checkpoint 细节见下文与 reference。人类回答按触发点处理：spec/plan 阶段转发给 Resume 新 child，SDD 阶段直接继续，readiness 阶段用于补齐 Issue，finishing 阶段继续执行。
+> 图只表达主流程/分支；判据、`handoff.md`/消息协议、checkpoint 细节见下文与 reference。
 
 ### 检查点
 
@@ -220,5 +220,5 @@ supervisor 代答或向人类提问时，信息源**只有** Issue、代码库�
 3. **SDD 账本只读（auto-fix 层）**：`progress.md` 由 SDD 维护，本管道只读，不写；以 SDD controller 身份运行时，按 SDD 自身的规则维护账本。
 4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行。没有人类明确 Ruling 时，不得原地工作。
 5. **保留 worktree 和 SDD workspace**：不得删除 worktree 或 `.superpowers/sdd/<plan>/`；它们保存审计日志，只有人类可以移除。
-6. **派发后台 child 后立即结束本轮 turn**：不要轮询或读取 `live_transcript`；gate/report 在当前 turn 结束后被投递并启动新 turn。
+6. **派发后台 child 后立即结束本轮 turn**：dispatch 返回后不再发起任何 tool call；不要轮询或读取 `live_transcript`；gate/report 在当前 turn 结束后被投递并启动新 turn。
 
