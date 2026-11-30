@@ -185,7 +185,7 @@ YAML front matter fields:
 
 All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths.
 
-**After every background dispatch — Initial and Resume — end the turn immediately.** The supervisor must not wait for, poll, `tail`, or read the child's `live_transcript` (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`), including when the dispatch result advertises `live_transcripts` and suggests tailing it. The host delivers the child's gate/report only as a new user turn when the supervisor is idle; the supervisor verifies and adjudicates it only after that message arrives. A supervisor that keeps polling never becomes idle, so the message waits until the turn ends, and reading an early result from the transcript lets the supervisor approve or dispatch the next stage before the gate message is delivered — bypassing the gate protocol.
+**After every background dispatch — Initial and Resume — end the turn immediately.** The supervisor must not wait for, poll, `tail`, or read the child's `live_transcript` (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`), including when the dispatch result advertises `live_transcripts` and suggests tailing it. The child's gate/report is delivered only as a new user turn when the supervisor is idle; the supervisor verifies and adjudicates it only after it is delivered. A supervisor that keeps polling never becomes idle, delaying both the child's message delivery and the decision. The supervisor may also read an early result from the transcript, approving or dispatching the next stage before the gate message is delivered — bypassing the gate protocol.
 
 ### Initial Dispatch
 
