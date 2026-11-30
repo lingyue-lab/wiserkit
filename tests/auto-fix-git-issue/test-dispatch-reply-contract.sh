@@ -7,6 +7,10 @@
 # them, written as the reply text rather than into a file. The message template
 # the child reads before replying must carry the same contract.
 #
+# It also checks the supervisor-side dispatch rule: the supervisor ends its
+# turn immediately after a background dispatch and never polls or reads the
+# child's live transcript, in both language twins.
+#
 # Usage: tests/auto-fix-git-issue/test-dispatch-reply-contract.sh
 set -euo pipefail
 
@@ -89,8 +93,19 @@ guide="$(cat "$GUIDE")"
 assert_contains "$guide" "Reply contract: your final reply contains ONLY the four sections above" "the message template states the reply contract"
 assert_contains "$guide" "## Supplement" "the message template carries the Supplement section"
 
+skill="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/SKILL.md")"
+skill_zh="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/SKILL.zh-CN.md")"
+guide_zh="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/references/subagent-dispatch.zh-CN.md")"
+assert_contains "$guide" 'After every background dispatch' "the guide requires ending the turn after a background dispatch"
+assert_contains "$guide" 'read the child' "the guide forbids reading the child transcript"
+assert_contains "$guide" 'bypassing the gate protocol' "the guide states the polling consequence"
+assert_contains "$skill" 'End the turn after a background dispatch' "the skill hard rule requires ending the turn after a background dispatch"
+assert_contains "$skill" 'do not poll or read `live_transcript`' "the skill hard rule forbids polling live transcripts"
+assert_contains "$guide_zh" '每次后台委派（Initial 与 Resume）后立即结束本轮 turn' "the zh guide requires ending the turn after a background dispatch"
+assert_contains "$skill_zh" '派发后台 child 后立即结束本轮 turn' "the zh skill hard rule requires ending the turn after a background dispatch"
+
 if ((FAILURES > 0)); then
-  echo "FAIL: $FAILURES dispatch reply-contract check(s) failed" >&2
+  echo "FAIL: $FAILURES dispatch guide check(s) failed" >&2
   exit 1
 fi
-echo "PASS: every dispatch goal carries the reply contract"
+echo "PASS: every dispatch goal carries the reply contract; the supervisor turn rule is present"
