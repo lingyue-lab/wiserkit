@@ -185,6 +185,8 @@ YAML front matter 字段说明：
 
 所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
 
+**每次后台委派（Initial 与 Resume）后立即结束本轮 turn。** supervisor 不得等待、轮询、`tail` 或读取 child 的 `live_transcript`（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`），即使 dispatch 结果里给出了 `live_transcripts` 并提示可以 tail 也不行。宿主只有在 supervisor 空闲时才会把 child 的 gate/report 作为新的 user turn 投递；supervisor 收到该消息后才校验并裁决。持续轮询会让 supervisor 一直不空闲，消息只能等到本轮结束后才送达；而且 supervisor 可能提前从 transcript 读到结果，在 gate 消息送达前就批准或派发下一阶段，从而绕过 gate 协议。
+
 ### Initial Dispatch
 
 supervisor 在 brainstorming、writing-plans 阶段的首次委派。
@@ -389,3 +391,4 @@ context: |
 - [ ] 收到 gate：先确认 `Handoff Path` 指向的文件存在且 front matter 可读；缺失或不可读时向人类报告或重派。再看消息中的 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`；需要更多依据时读 `handoff.md` 的 `## Impact` / `## Decisions` / `## Constraints` 段；`material` 不得自行代答，向人类提问并把回答作为 `answer` resume；`report` 不 resume。
 - [ ] 所有 delegated child 的 goal 都禁止 `clarify` / `send_message`。
 - [ ] resume 用 `gate_answered` / `gate_out` 两个路径，相互独立。
+- [ ] 每次后台委派（Initial 与 Resume）后 supervisor 都立即结束本轮 turn，不等待、不轮询、不读取 `live_transcript`；gate/report 只在作为新 turn 投递后才处理。

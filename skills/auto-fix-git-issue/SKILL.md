@@ -220,3 +220,4 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step; the main checkout's working tree is never modified. Do not work in place without an explicit human Ruling.
 5. **Retain the worktree and SDD workspace**: never delete the worktree or `.superpowers/sdd/<plan>/`; they hold the audit log. Only a human may remove them.
+6. **End the turn after a background dispatch**: do not poll or read `live_transcript`; the gate/report arrives as a new turn.
