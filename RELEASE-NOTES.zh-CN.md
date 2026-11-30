@@ -24,6 +24,7 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 的 worktree 指南现在记录了 cwd 陷阱：supervisor 终端的 cwd 会在多次调用之间保持，SDD 脚本按它解析输出目录，cwd 过期就会把 brief / review package 静默写到 worktree 之外。每条命令显式传 `workdir=`，并检查打印出的输出路径。
 - `auto-fix-git-issue` 的 subagent dispatch goal 现在明确写出回复契约：child 的最终消息就是 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path` 四个小节，小节之外不写任何内容，以回复正文而不是文件的形式写出；`## Supplement` 只放 handoff 里没有的、对本次裁决有影响的关键事实。消息模板同样带上了这份契约。
 - `auto-fix-git-issue` 现在要求 supervisor 派发后台 child 后立即结束本轮 turn：不得等待、轮询、tail 或读取 child 的 `live_transcript`，因为宿主只在 supervisor 空闲时才把 child 的 gate/report 作为新的 user turn 投递。轮询会把 gate 消息的送达推迟到本轮结束，并让 supervisor 依据 transcript 的早期结果行动，从而绕过 gate 协议。
+- `auto-fix-git-issue` 现在禁止在 child 结果返回前读取或轮询 `live_transcript`，并要求 supervisor 在没有独立工作时结束本轮 turn；允许派发后继续做独立工作，但 child 的结果仍然只会在 turn 结束后到达。dispatch 结果里的 `live_transcripts` 提示属于 Resume child。
 
 ## v0.1.0 (2026-11-20)
 

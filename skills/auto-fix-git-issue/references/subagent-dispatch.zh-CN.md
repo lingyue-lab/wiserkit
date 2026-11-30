@@ -185,8 +185,6 @@ YAML front matter 字段说明：
 
 所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
 
-**每次后台委派（Initial 与 Resume）后立即结束本轮 turn。** supervisor 不得等待、轮询、`tail` 或读取 child 的 `live_transcript`（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`），即使 dispatch 结果里给出了 `live_transcripts` 并提示可以 tail 也不行。child 的 gate/report 只在 supervisor 空闲时（turn 已结束）才会被投递（启动新 turn）；supervisor 收到该消息投递后才校验并裁决。持续轮询会让 supervisor 一直不空闲，导致 child 消息投递、决策被滞后。而且 supervisor 可能提前从 transcript 读到结果，在 gate 消息送达前就批准或派发下一阶段，从而绕过 gate 协议。
-
 ### Initial Dispatch
 
 supervisor 在 brainstorming、writing-plans 阶段的首次委派。
@@ -376,9 +374,19 @@ context: |
 - `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `gate_answered` 自包含 Issue / spec / plan：child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息。
-- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。supervisor 拿不到时传 `null`。
+- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它只供 Resume child 使用；supervisor 不得在 child 结果返回之前提前查看。supervisor 拿不到时传 `null`。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。
 - `message_template`：新 child 写回复前先读该模板，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
+
+### child 结果返回
+
+委派成功后，child 在后台运行；它的最终结果会以异步方式、作为新的 turn 投递——只有本轮 turn 结束且 supervisor 空闲后才会到达。
+
+在结果返回之前，禁止提前查看 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的进度文件（包括 `tail`、`grep`、`cat`、`head`、`less`、`read_file` 和 `sleep` 轮询）。提前查看会绕过 gate 协议，也会让本轮 turn 迟迟不结束，进一步推迟结果投递。
+
+dispatch 返回后，如果没有独立工作，立即结束本轮 turn，不要为了等待或监控 child 而保持 turn 开启；如果有独立工作，可以继续，但 child 的结果仍然只会在本轮 turn 结束后到达。
+
+dispatch 结果里的 `live_transcripts` 提示是给 Resume child 的，不是给 supervisor 的；本 skill 覆盖该提示。
 
 ## 检查清单
 
@@ -391,4 +399,4 @@ context: |
 - [ ] 收到 gate：先确认 `Handoff Path` 指向的文件存在且 front matter 可读；缺失或不可读时向人类报告或重派。再看消息中的 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`；需要更多依据时读 `handoff.md` 的 `## Impact` / `## Decisions` / `## Constraints` 段；`material` 不得自行代答，向人类提问并把回答作为 `answer` resume；`report` 不 resume。
 - [ ] 所有 delegated child 的 goal 都禁止 `clarify` / `send_message`。
 - [ ] resume 用 `gate_answered` / `gate_out` 两个路径，相互独立。
-- [ ] 每次后台委派（Initial 与 Resume）后 supervisor 都立即结束本轮 turn，不等待、不轮询、不读取 `live_transcript`。
+- [ ] dispatch 返回后，在 child 结果返回之前不提前查看 `live_transcript`；没有独立工作时立即结束本轮 turn。
