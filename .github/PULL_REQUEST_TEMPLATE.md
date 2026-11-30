@@ -19,14 +19,6 @@ What concrete session, failure, or friction motivated this change? Link the issu
 
 What did you change, and why is this the right layer for it?
 
-## Harness checklist
-
-- [ ] No other harness manifest or directory added unless harness support is this PR's explicit purpose (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `commands/`, `agents/`, `hooks/`, `package.json`)
-- [ ] `.hermes-plugin/plugin.yaml` and `register(ctx)` agree, including `provides_hooks`
-- [ ] `ctx.register_skill` receives a `pathlib.Path`
-- [ ] The first-turn hint contains names/descriptions only, stays under 4,000 characters, and keeps the `is_first_turn` / `platform != "subagent"` guards
-- [ ] `.leap-aide/` runtime state is not committed
-
 ## Tests
 
 - [ ] `tests/run-all.sh` passes
@@ -46,6 +38,5 @@ What did you change, and why is this the right layer for it?
 ## Review
 
 - [ ] One problem per PR; unrelated changes are split out
-- [ ] Open and closed issues/PRs were searched for duplicates
 - [ ] Markdown prose is unwrapped (one line per paragraph, list item, and table row)
 - [ ] A human reviewed the complete diff before submission

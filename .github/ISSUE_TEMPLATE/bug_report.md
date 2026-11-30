@@ -6,12 +6,6 @@ labels: bug
 assignees: ''
 ---
 
-## Before filing
-
-- Search open and closed issues and PRs for the same problem.
-- Confirm the problem reproduces without wiserkit; if it does not, tell us what changed when the plugin was enabled.
-- Issues may be written in English or Chinese; maintainers will respond in the same language.
-
 ## Who is filing
 
 - Model, harness, harness version, and installed plugins, or state plainly that this was written by hand.
