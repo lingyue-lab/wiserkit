@@ -21,6 +21,8 @@ title: plan 检查点总结提示词
 
 按下面格式生成 markdown 总结文档，保存路径为：`<repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_2.md`。`<supervisor-session-id>` 由 supervisor 从当前会话取，若上下文没有它，且宿主不暴露 session id，使用 `supervisor-<YYYYMMDD-HHMMSS>`。
 
+**总结文档是给 Issue 提出者查看的，因此它的语言必须与 Issue 原文一致**；例如，Issue 是中文，总结文档也必须是中文。
+
 ```markdown
 ### Spec
 

@@ -34,6 +34,7 @@ run_suite "hermes-plugin" env PYTHONDONTWRITEBYTECODE=1 \
   -p 'test_*.py' -v
 run_suite "upload-messages" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-upload-messages.sh"
 run_suite "dispatch-reply-contract" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-dispatch-reply-contract.sh"
+run_suite "summary-language" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-summary-language.sh"
 run_suite "shell-lint-repo" bash "$REPO_ROOT/scripts/lint-shell.sh"
 
 echo ""
@@ -41,4 +42,4 @@ if ((FAILURES > 0)); then
   echo "$FAILURES test suite(s) failed" >&2
   exit 1
 fi
-echo "ALL TEST SUITES PASSED (9)"
+echo "ALL TEST SUITES PASSED (10)"

@@ -30,6 +30,8 @@ The optional `<details>` appendix is raw HTML in the final summary; do not wrap 
 
 When pasting the two reports, demote any headings inside them so they sit below the `###` section headings; otherwise keep the text verbatim after redaction.
 
+**The summary is for the Issue author to read, so it must be written in the same language as the Issue text**; for example, if the Issue is in Chinese, the summary must also be in Chinese.
+
 ```markdown
 ### Delivered
 
