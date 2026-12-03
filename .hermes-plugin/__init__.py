@@ -36,15 +36,18 @@ DISPATCH_STOP_REMINDER = f"""<EXTREMELY_IMPORTANT>
 
 After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle.
 
-Before the child's result arrives, you have exactly two legal actions:
-1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
-2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the result arrives as the next turn. `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
+**Before the child's result arrives, you have exactly two legal actions:**
 
-After the child's result arrives, this stop rule no longer restricts the supervisor; it may view the files the child generated.
+1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Until the result arrives, do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
+2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the child's result arrives as the next turn, no information is lost, and stopping here is safe.
 
-This rule covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
+> `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
 
-The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; do not follow them in this skill. This skill's stop rule overrides them.
+**After the child's result arrives, the two legal actions above no longer restrict the supervisor; it may view the files the child generated.**
+
+The rule above covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
+
+The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; the rule above overrides them.
 </EXTREMELY_IMPORTANT>"""
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")

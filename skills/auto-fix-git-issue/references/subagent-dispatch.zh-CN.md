@@ -385,10 +385,12 @@ dispatch 成功后，child 在后台运行；它的最终结果会以异步方�
 **child 结果返回前，你只有两类合法动作：**
 
 1. 做与 child 无关的工作（例如准备 PR 正文，或读无关代码）。结果返回前，禁止提前查看 `live_transcript` 或 child 生成的任何文件（spec、plan、handoff 等）；无论用 `tail`、`grep`、`cat`、`head`、`less` 还是 `read_file`，查看这些文件都不算「与 child 无关」的工作。
-2. 写一行 `child <id> running; ending the turn to receive its result`，然后立即结束本轮 turn，不再发起任何 tool call；结果会作为下一个 turn 到达。`sleep`（包括单次 `sleep N; tail ...`）、`tail`、`delegate_task(action="list")` 都不属于这两类合法动作。
+2. 写一行 `child <id> running; ending the turn to receive its result`，然后立即结束本轮 turn，不再发起任何 tool call；child 结果会作为下一个 turn 到达，不会丢失任何信息，这里 stop 是安全的。
 
-**child 结果返回后，本停手规则不再限制 supervisor，可以查看 child 生成的文件。**
+> `sleep`（包括单次 `sleep N; tail ...`）、`tail`、`delegate_task(action="list")` 都不属于这两类合法动作。
 
-本规则覆盖所有后台委派，包括 SDD task reviewer，不只本指南里的 spec/plan 委派。
+**child 结果返回后，上述规则（两类合法动作）不再限制 supervisor，可以查看 child 生成的文件。**
 
-dispatch 结果里的 `live_transcripts_hint`（"Read or `tail -f` ... at any time"）和 `control_hint`（"orchestrate it live"）是宿主通用提示，在本 skill 中不要遵守；本 skill 的停手规则覆盖它们。
+上述规则覆盖所有后台委派，包括 SDD task reviewer，不只本指南里的 spec/plan 委派。
+
+dispatch 结果里的 `live_transcripts_hint`（"Read or `tail -f` ... at any time"）和 `control_hint`（"orchestrate it live"）是宿主通用提示，上述规则覆盖它们。
