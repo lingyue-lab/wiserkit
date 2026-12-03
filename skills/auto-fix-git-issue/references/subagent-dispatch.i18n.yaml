@@ -34,11 +34,11 @@
   en: 6a726686d962ed1d
   zh: d477b9d597273084
 /subagent-delegation-and-gate-resume/dispatch/resume-dispatch:
-  en: 6b5dc99ed76500b6
-  zh: a87a3551b74ea0bd
-/subagent-delegation-and-gate-resume/dispatch/child-result-delivery:
-  en: f35765dd160407f4
-  zh: b716372a7b3b946d
+  en: 8bae21c66bb0576d
+  zh: 9ac242ce893390e2
+/subagent-delegation-and-gate-resume/dispatch/child-result-delivery-and-supervisor-stop-rule:
+  en: dd54a6e47e96b9d9
+  zh: 9908e043fa6e5d6b
 /subagent-delegation-and-gate-resume/checklist:
-  en: ce38c185699dd3e1
-  zh: 57a4b7ff0ea8a19f
+  en: 28bb61df74d56699
+  zh: ce07d7f480e6c8dd

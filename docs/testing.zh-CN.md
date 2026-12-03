@@ -67,9 +67,11 @@ python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v
 - 每个 `skills/*/SKILL.md` 都以 `Path` 注册，且 description 非空并来自 frontmatter。
 - 只注册 `pre_llm_call`，与 `provides_hooks` 一致。
 - 首轮提示包含插件名、技能名、描述与 `skill_view` 用法，但不含技能正文。
-- 后续轮与 `platform="subagent"` 返回 `None`。
+- 后续轮只有在 compact 补注入或 dispatch 停手提醒适用时才返回内容；`platform="subagent"` 始终返回 `None`。
+- 摘要内部引用 bootstrap marker 不算有效提示；补注入按压缩摘要 fingerprint 只发生一次。
+- 加载过 `auto-fix-git-issue` 的会话收到 `delegate_task` dispatch 结果后，hook 会注入停手提醒；该提醒在技能加载被 compact 掉后仍有效，不记录为 compact 补注入，也不会泄漏到其他会话。
 - 两种安装布局都能解析；技能树缺失或为空时响亮失败。
-- 提示低于 Hermes 的上下文溢出上限。
+- 提示与停手提醒都低于 Hermes 的上下文溢出上限。
 
 ### `tests/auto-fix-git-issue/test-upload-messages.sh`
 
