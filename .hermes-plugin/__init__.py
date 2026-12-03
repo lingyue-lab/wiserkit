@@ -7,7 +7,10 @@ prompt's available-skills index (before Hermes 0.22), so a short first-turn
 hint is injected to make them discoverable. A compaction can summarize that
 hint away, so the hook repairs it once per session/compaction when the marker
 is missing from non-summary history. The hint deliberately contains only names
-and descriptions; loading a skill stays opt-in.
+and descriptions; loading a skill stays opt-in. The same hook also injects a
+short stop reminder after a background dispatch in a session that loaded
+auto-fix-git-issue; that reminder is separate from the bootstrap and carries
+the skill's stop rule, not a skill body.
 """
 
 import hashlib
@@ -17,9 +20,35 @@ from pathlib import Path
 
 PLUGIN_NAME = "wiserkit"
 BOOTSTRAP_MARKER = "wiserkit:skill bootstrap for hermes"
+AUTO_FIX_SKILL = f"{PLUGIN_NAME}:auto-fix-git-issue"
+DISPATCH_STOP_MARKER = f"{AUTO_FIX_SKILL} stop rule"
 HERMES_CONTEXT_SPILL_LIMIT = 10_000
 COMPACTION_SUMMARY_PREFIXES = ("[CONTEXT COMPACTION", "[CONTEXT SUMMARY")
 MAX_TRACKED_SESSIONS = 128
+
+# A fresh reminder injected immediately after a background dispatch in a
+# session that loaded auto-fix-git-issue. The skill rule lives in the skill's
+# delegation guide; this reminder exists because the host's delegate_task
+# result carries live_transcripts_hint ("Read or `tail -f` ... at any time"),
+# which the model otherwise follows over a rule read hundreds of messages ago.
+DISPATCH_STOP_REMINDER = f"""<EXTREMELY_IMPORTANT>
+{DISPATCH_STOP_MARKER}
+
+After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle.
+
+**Before the child's result arrives, you have exactly two legal actions:**
+
+1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Until the result arrives, do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
+2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the child's result arrives as the next turn, no information is lost, and stopping here is safe.
+
+> `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
+
+**After the child's result arrives, the two legal actions above no longer restrict the supervisor; it may view the files the child generated.**
+
+The rule above covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
+
+The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; the rule above overrides them.
+</EXTREMELY_IMPORTANT>"""
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")
 
@@ -139,24 +168,36 @@ def _build_bootstrap(skills, skills_dir):
     return bootstrap
 
 
+def _flatten_text(value):
+    """Return the text chunks inside a string, list, or provider content part."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        chunks = []
+        for part in value:
+            chunks.extend(_flatten_text(part))
+        return chunks
+    if isinstance(value, dict):
+        chunks = []
+        for key in ("text", "content"):
+            chunks.extend(_flatten_text(value.get(key)))
+        return chunks
+    return []
+
+
 def _message_text(message):
     """Return the text the model saw for *message*, preferring the API copy.
 
     Hermes stores the exact bytes sent to the provider in ``api_content`` when
     they differ from the clean stored content (``compose_user_api_content``),
     so the bootstrap marker is only reliably visible there after the first
-    turn. List-shaped content is joined the same way for the marker scan.
+    turn. List-shaped content is flattened for the marker scan; tool_result
+    blocks carry their text under ``content`` rather than ``text``.
     """
     if not isinstance(message, dict):
         return ""
     text = message.get("api_content") or message.get("content") or ""
-    if isinstance(text, list):
-        text = "\n".join(
-            str(part["text"])
-            for part in text
-            if isinstance(part, dict) and part.get("text")
-        )
-    return text if isinstance(text, str) else ""
+    return "\n".join(_flatten_text(text))
 
 
 def _compaction_fingerprint(history):
@@ -188,6 +229,56 @@ def _bootstrap_present(history):
     return False
 
 
+def _loads_auto_fix(message):
+    """Whether *message* is a skill_view result for auto-fix-git-issue.
+
+    The bootstrap hint also names the skill, so it is not enough. A skill_view
+    result carries the qualified name in its JSON envelope (or the skill body's
+    frontmatter carries the unqualified name); the hint carries neither.
+    """
+    if not isinstance(message, dict):
+        return False
+    text = _message_text(message)
+    qualified = f'"name": "{AUTO_FIX_SKILL}"'
+    qualified_compact = f'"name":"{AUTO_FIX_SKILL}"'
+    return (
+        qualified in text
+        or qualified_compact in text
+        or "name: auto-fix-git-issue" in text
+    )
+
+
+def _auto_fix_loaded(history):
+    """Whether this conversation contains a skill_view result for the skill."""
+    return any(_loads_auto_fix(message) for message in history or [])
+
+
+def _last_message_loads_auto_fix(history):
+    """Whether the newest conversation message loaded auto-fix-git-issue."""
+    return bool(history) and _loads_auto_fix(history[-1])
+
+
+def _is_dispatch_result(message):
+    """Whether *message* is the synchronous ``delegate_task`` dispatch result."""
+    if not isinstance(message, dict):
+        return False
+    text = _message_text(message)
+    if text.lstrip().startswith(COMPACTION_SUMMARY_PREFIXES):
+        return False
+    if '"status": "dispatched"' not in text and '"status":"dispatched"' not in text:
+        return False
+    if "delegation_id" not in text:
+        return False
+    if message.get("tool_name") not in (None, "delegate_task"):
+        return False
+    return message.get("role") in (None, "tool", "user")
+
+
+def _last_message_is_dispatch(history):
+    """Whether the newest conversation message is a dispatch result."""
+    return bool(history) and _is_dispatch_result(history[-1])
+
+
 def register(ctx):
     skills_dir = _skills_dir()
     skills = _discover_skills(skills_dir)
@@ -205,6 +296,11 @@ def register(ctx):
     # insertion-ordered, so the size cap evicts the oldest session first.
     repaired = {}
 
+    # Sessions that loaded auto-fix-git-issue. Remembering the load keeps the
+    # dispatch stop reminder working after a compaction summarizes the
+    # skill_view result away. Insertion-ordered and bounded like ``repaired``.
+    auto_fix_sessions = {}
+
     # pre_llm_call returning {"context": ...} is the documented injection path;
     # on_session_start return values are ignored. delegate_task children run
     # with platform="subagent" and would otherwise receive the controller hint
@@ -221,6 +317,31 @@ def register(ctx):
         if platform == "subagent":
             return None
 
+        # Remember a skill_view load even after a compaction removes it from
+        # the visible history. If the load is not recorded yet, the dispatch
+        # turn scans the full history as a fallback.
+        auto_fix_session = session_id in auto_fix_sessions
+        if not auto_fix_session:
+            auto_fix_session = _last_message_loads_auto_fix(
+                conversation_history
+            ) or (
+                _last_message_is_dispatch(conversation_history)
+                and _auto_fix_loaded(conversation_history)
+            )
+            if auto_fix_session and session_id is not None:
+                auto_fix_sessions[session_id] = True
+                if len(auto_fix_sessions) > MAX_TRACKED_SESSIONS:
+                    auto_fix_sessions.pop(next(iter(auto_fix_sessions)))
+
+        # A dispatch result is the newest message only until the model's next
+        # action. Injecting here puts the stop rule in front of the model at
+        # the exact moment it would otherwise tail the live transcript or list
+        # the child. The reminder is not the bootstrap and never marks a
+        # compaction repair, so the two paths stay independent.
+        dispatch_reminder = None
+        if auto_fix_session and _last_message_is_dispatch(conversation_history):
+            dispatch_reminder = DISPATCH_STOP_REMINDER
+
         fingerprint = _compaction_fingerprint(conversation_history)
         already_repaired = (
             session_id in repaired and repaired[session_id] == fingerprint
@@ -235,11 +356,13 @@ def register(ctx):
         if not is_first_turn and (
             already_repaired or _bootstrap_present(conversation_history)
         ):
-            return None
+            return {"context": dispatch_reminder} if dispatch_reminder else None
 
         repaired[session_id] = fingerprint
         if len(repaired) > MAX_TRACKED_SESSIONS:
             repaired.pop(next(iter(repaired)))
+        if dispatch_reminder:
+            return {"context": f"{dispatch_reminder}\n\n{bootstrap}"}
         return {"context": bootstrap}
 
     ctx.register_hook("pre_llm_call", pre_llm_call)

@@ -94,6 +94,7 @@ The wiserkit skills directory is: <absolute path>
 ```
 
 - 提示只包含技能名与描述，绝不嵌入技能正文。加载技能仍是显式选择。
+- 同一个 hook 还会在最新消息是 `delegate_task` 的 dispatch 结果、且该会话加载过 `wiserkit:auto-fix-git-issue` 时，注入一条独立的停手提醒。提醒携带该技能的停手规则（结果返回前不读 `live_transcript`、不 `tail`、不 `sleep`、不调用 `delegate_task(action="list")`；做无关工作或结束 turn），不嵌入技能正文。它不是 bootstrap 提示，不记录 compact 补注入状态，保留 `platform != "subagent"` 守卫，并保持在 4,000 字符以内。
 - 首轮只在 `is_first_turn` 为真且 `platform != "subagent"` 时返回 `{"context": ...}`。被委派的子代理以 `platform="subagent"` 运行，不能收到控制端提示。
 - 后续轮次只有在非摘要消息中找不到 bootstrap marker，且该会话/压缩尚未补注入过时才返回上下文；resume 或中途加载插件时状态为空，会补注入一次。补注入优先读取 `api_content`（实际发送给 API 的字节），忽略摘要内部的 marker 文本，并按会话记录摘要 fingerprint，因此即使宿主不回放 `api_content`，每次压缩也最多补注入一次；记录上限为 128 个会话。
 - Hermes 0.22.0 及以后，原生索引已经承担发现职责，提示对发现是冗余的，但仍承载索引 60 字符裁剪之外的完整描述。插件不注册 system prompt section，也不按 Hermes 版本分支。

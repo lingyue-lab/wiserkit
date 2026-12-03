@@ -67,9 +67,11 @@ Proves:
 - Every `skills/*/SKILL.md` is registered as a `Path` with a non-empty frontmatter description.
 - Only `pre_llm_call` is registered, matching `provides_hooks`.
 - The first-turn hint contains the plugin name, skill name, description, and `skill_view` usage, but no skill body.
-- Later turns and `platform="subagent"` return `None`.
+- Later turns return `None` unless a compaction repair or a dispatch stop reminder applies; `platform="subagent"` always returns `None`.
+- A compaction summary that quotes the bootstrap marker is ignored, and repair happens once per compaction fingerprint.
+- After a `delegate_task` dispatch result in a session that loaded `auto-fix-git-issue`, the hook injects a stop reminder; it survives the skill load being compacted away, does not mark a compaction repair, and does not leak to other sessions.
 - Both install layouts resolve; a missing or empty skills tree fails loudly.
-- The hint stays under the Hermes context-spill limit.
+- The hint and the stop reminder stay under the Hermes context-spill limit.
 
 ### `tests/auto-fix-git-issue/test-upload-messages.sh`
 

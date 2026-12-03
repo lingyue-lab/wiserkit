@@ -37,6 +37,7 @@ PR 模板要求一份由人类撰写、少于 200 词的摘要。跳过模板章
 - 只注册 `plugin.yaml` 声明的 hook。当前是 `pre_llm_call`，`provides_hooks` 必须与代码一致。
 - 提示在首轮注入；compact 后若非摘要消息中找不到 bootstrap marker，则补注入一次。首轮路径仍由 `is_first_turn` 守卫；两条路径都必须保留 `platform != "subagent"`。不要移除子代理守卫，否则被委派的子代理也会收到控制端提示。补注入按会话/压缩摘要 fingerprint 限制为一次。
 - 提示只包含技能名、描述和调用语法，绝不嵌入技能正文。保持在 4,000 字符以内；Hermes 在 10,000 字符处会把注入上下文溢出到文件。
+- 同一个 `pre_llm_call` hook 会在最新消息是 `delegate_task` 的 dispatch 结果、且会话加载过 `wiserkit:auto-fix-git-issue` 时，注入一条简短的停手提醒。提醒携带停手规则，不嵌入技能正文；它不是 bootstrap，不得记录为 compact 补注入。它保留子代理守卫，并保持在 4,000 字符以内。该提醒存在的原因是宿主的 `delegate_task` 结果会宣传 `live_transcripts_hint`（"Read or `tail -f` ... at any time"），与技能规则竞争。
 - 两种布局（clone 布局的 `../skills` 与扁平布局的 `skills`）都无法解析时，`_skills_dir()` 必须响亮失败。
 - GitHub 仓库必须命名为 `wiserkit`。Hermes 安装时记录仓库名，发现阶段读取清单名；两者不一致会导致插件未启用。不要用子目录安装。
 
@@ -62,7 +63,7 @@ PR 模板要求一份由人类撰写、少于 200 词的摘要。跳过模板章
 | `tests/skill-size/test-skill-size.sh` | 每个 `SKILL.md` / `SKILL.zh-CN.md` 低于 20,000 字节 |
 | `tests/shell-lint/test-lint-shell.sh` | shell linter 扫描的文件与参数正确 |
 | `tests/version-bump/test-bump-version.sh` | 版本升级、漂移检测与审计行为 |
-| `tests/hermes/` | 用忠实的 fake context 跑真实 `register(ctx)`：Path 注册、描述、hook、bootstrap、compact 补注入、布局 |
+| `tests/hermes/` | 用忠实的 fake context 跑真实 `register(ctx)`：Path 注册、描述、hook、bootstrap、compact 补注入、dispatch 停手提醒、布局 |
 | `tests/auto-fix-git-issue/test-upload-messages.sh` | 假 `gh` 下的上传矩阵、标记、密钥阻断与失败处理 |
 | `scripts/lint-shell.sh` | 仓库 shell 语法（ShellCheck 可选） |
 

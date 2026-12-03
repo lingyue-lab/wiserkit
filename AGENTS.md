@@ -37,6 +37,7 @@ A human-authored summary under 200 words is required in the PR template. PRs tha
 - Register only the hooks declared in `plugin.yaml`. The current hook is `pre_llm_call`, and `provides_hooks` must match.
 - The hint is injected on the first turn and repaired after a compaction when the bootstrap marker is absent from non-summary history. The first-turn path stays guarded by `is_first_turn`; both paths must keep `platform != "subagent"`. Do not remove the subagent guard; delegated children would receive the controller hint. Keep the repair to one injection per session/compaction fingerprint.
 - The hint contains names, descriptions, and invocation syntax only. Never embed a skill body. Keep it under 4,000 characters; Hermes spills injected context at 10,000.
+- The same `pre_llm_call` hook injects a short `auto-fix-git-issue` stop reminder when the newest conversation message is a `delegate_task` dispatch result and the session loaded `wiserkit:auto-fix-git-issue`. The reminder carries the stop rule, not a skill body; it is not the bootstrap and must not mark a compaction repair. It keeps the subagent guard and stays under the 4,000-character bound. The reminder exists because the host's `delegate_task` result advertises `live_transcripts_hint` ("Read or `tail -f` ... at any time"), which competes with the skill rule.
 - `_skills_dir()` must keep failing loudly when neither the clone layout (`../skills`) nor the flattened layout (`skills`) resolves.
 - The GitHub repository must be named `wiserkit`. Hermes records the repository name when installing while discovery reads the manifest name; a mismatch leaves the plugin disabled. Do not use subdirectory installs.
 
@@ -62,7 +63,7 @@ Write one line per paragraph, one line per list item, and one line per table row
 | `tests/skill-size/test-skill-size.sh` | Each `SKILL.md` / `SKILL.zh-CN.md` is under 20,000 bytes |
 | `tests/shell-lint/test-lint-shell.sh` | The shell linter scans the right files and arguments |
 | `tests/version-bump/test-bump-version.sh` | Version bump, drift detection, and audit behavior |
-| `tests/hermes/` | Real `register(ctx)` against a faithful fake context: Path registration, descriptions, hook, bootstrap, compaction repair, layouts |
+| `tests/hermes/` | Real `register(ctx)` against a faithful fake context: Path registration, descriptions, hook, bootstrap, compaction repair, dispatch stop reminder, layouts |
 | `tests/auto-fix-git-issue/test-upload-messages.sh` | Upload matrix, markers, secret blocking, and failures with a fake `gh` |
 | `scripts/lint-shell.sh` | Repository shell syntax (ShellCheck optional) |
 
