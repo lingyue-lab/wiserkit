@@ -25,6 +25,8 @@ Generate a markdown summary and save it to `<repo>/.leap-aide/auto-fix-git-issue
 
 The summary is for the Issue sync only, for community readers with no background in the repo; compaction recovery uses `handoff.md`, so do not put local paths in the summary.
 
+**The summary is for the Issue author to read, so it must be written in the same language as the Issue text**; for example, if the Issue is in Chinese, the summary must also be in Chinese.
+
 ```markdown
 ### Issue
 
