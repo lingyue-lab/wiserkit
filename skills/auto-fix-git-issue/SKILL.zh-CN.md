@@ -220,5 +220,3 @@ supervisor 代答或向人类提问时，信息源**只有** Issue、代码库�
 3. **SDD 账本只读（auto-fix 层）**：`progress.md` 由 SDD 维护，本管道只读，不写；以 SDD controller 身份运行时，按 SDD 自身的规则维护账本。
 4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行。没有人类明确 Ruling 时，不得原地工作。
 5. **保留 worktree 和 SDD workspace**：不得删除 worktree 或 `.superpowers/sdd/<plan>/`；它们保存审计日志，只有人类可以移除。
-6. **dispatch 后停止观察 child**：结果返回前禁止轮询（`live_transcript`、`tail`、`sleep`、`delegate_task(action="list")`）；有独立工作就做，没有就结束本轮 turn。本规则覆盖 SDD reviewer；宿主提示以委派指南的停手规则为准。
-

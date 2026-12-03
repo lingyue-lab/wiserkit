@@ -115,9 +115,6 @@ assert_contains "$guide" 'SDD task reviewers' "the guide extends the stop rule t
 assert_contains "$guide" 'live_transcripts_hint' "the guide overrides the host live-transcript hint"
 assert_contains "$guide" 'overrides them' "the guide states the skill overrides host hints"
 assert_contains "$guide" 'ending the turn to receive its result' "the guide gives the supervisor a stop line"
-assert_contains "$skill" 'Stop observing the child after dispatch' "the skill hard rule forbids post-dispatch observation"
-assert_contains "$skill" 'Covers SDD reviewers' "the skill hard rule covers SDD reviewers"
-assert_contains "$skill" 'delegate_task(action="list")' "the skill hard rule forbids child-list polling"
 assert_contains "$skill" 'Child result delivery' "the skill points to the guide's Child result delivery rule"
 assert_contains "$guide_zh" 'child 结果返回' "the zh guide names the child result delivery section"
 assert_contains "$guide_zh" 'supervisor 空闲后' "the zh guide states the idle-delivery timing"
@@ -133,10 +130,8 @@ assert_contains "$guide_zh" '查看这些文件都不算「与 child 无关」�
 assert_contains "$guide_zh" '不会丢失任何信息' "the zh guide says stopping loses no information"
 assert_contains "$guide_zh" '这里 stop 是安全的' "the zh guide says stopping is safe"
 assert_contains "$guide_zh" '上述规则（两类合法动作）不再限制 supervisor' "the zh guide lifts the two-action rule after the result"
-assert_contains "$skill_zh" 'dispatch 后停止观察 child' "the zh skill hard rule forbids post-dispatch observation"
-assert_contains "$skill_zh" 'SDD reviewer' "the zh skill hard rule covers SDD reviewers"
-assert_contains "$skill_zh" 'delegate_task(action="list")' "the zh skill hard rule forbids child-list polling"
-assert_contains "$skill_zh" '停手规则' "the zh skill points to the delegation guide's stop rule"
+assert_contains "$skill_zh" 'child 结果返回' "the zh skill points to the guide's child result delivery rule"
+assert_contains "$skill_zh" 'SDD reviewer' "the zh skill mentions SDD reviewers"
 
 if ((FAILURES > 0)); then
   echo "FAIL: $FAILURES dispatch guide check(s) failed" >&2
