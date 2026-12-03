@@ -374,38 +374,21 @@ context: |
 - `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `gate_answered` 自包含 Issue / spec / plan：child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息。
-- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它会在 Resume 时传给 child；supervisor 不得在 child 结果返回之前提前查看（即使 dispatch 结果里返回了该路径），结果返回后可以读取用于调试。supervisor 拿不到时传 `null`。
+- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它会在 Resume 时传给 child；supervisor 不得在 child 结果返回之前提前查看（即使 dispatch 结果里返回了该路径），child 结果返回后可以读取用于调试。supervisor 拿不到时传 `null`。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。
 - `message_template`：新 child 写回复前先读该模板，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
 
-### child 结果返回与 supervisor 停手规则
+### child 结果返回
 
-委派成功后，child 在后台运行；它的最终结果会以异步方式、作为新的 turn 投递——只有本轮 turn 结束且 supervisor 空闲后才会到达。任何 tool call 都会让本轮 turn 保持开启；`sleep` 会让结果投递至少推迟同样长的时间。
+dispatch 成功后，child 在后台运行；它的最终结果会以异步方式、作为新的 turn 投递——只有本轮 turn 结束、supervisor 空闲后才会到达。
 
-dispatch 返回后，你只有两类合法动作：
+**child 结果返回前，你只有两类合法动作：**
 
-1. 做与 child 无关、且 child 不存在时本来也要做的工作（例如准备 PR 正文，或读与 child 无关的代码）。这类工作结束后进入动作 2，不要从工作切换到监控。
-2. 写一行 `child <id> running; ending the turn to receive its result`，然后立即结束本轮 turn，不再发起任何 tool call。
+1. 做与 child 无关的工作（例如准备 PR 正文，或读无关代码）。结果返回前，禁止提前查看 `live_transcript` 或 child 生成的任何文件（spec、plan、handoff 等）；无论用 `tail`、`grep`、`cat`、`head`、`less` 还是 `read_file`，查看这些文件都不算「与 child 无关」的工作。
+2. 写一行 `child <id> running; ending the turn to receive its result`，然后立即结束本轮 turn，不再发起任何 tool call；结果会作为下一个 turn 到达。`sleep`（包括单次 `sleep N; tail ...`）、`tail`、`delegate_task(action="list")` 都不属于这两类合法动作。
 
-「看看进度」「等 verdict」「确认是否跑完」「sleep」都不是独立工作。结果返回前，禁止提前查看 `live_transcript` 或 `<HERMES_HOME>/cache/delegation/live/` 下的任何文件。以下行为一律算轮询，禁止：
-
-- 读取 `<HERMES_HOME>/cache/delegation/live/` 下的任何文件（`tail`、`grep`、`cat`、`head`、`less`、`read_file`）；
-- 任何 `sleep`，包括单次 `sleep N; tail ...` 组合命令；
-- 用 `delegate_task(action="list")` 查状态。只有需要真正干预时才用 `action="steer"` 或 `action="stop"`，不要用来看 child。
+**child 结果返回后，本停手规则不再限制 supervisor，可以查看 child 生成的文件。**
 
 本规则覆盖所有后台委派，包括 SDD task reviewer，不只本指南里的 spec/plan 委派。
 
-dispatch 结果里的 `live_transcripts_hint`（"Read or `tail -f` ... at any time"）和 `control_hint`（"orchestrate it live"）是宿主通用提示，结果返回前不适用于 supervisor；本 skill 覆盖它们。日志是截断的，可能不含最终 verdict；提前读它不会让结果提前送达，据此行动会绕过 gate 协议，或在官方结果之前依据部分结果行动。child 结果返回后，supervisor 可以读取 transcript 用于调试。
-
-## 检查清单
-
-- [ ] 强制 worktree 已存在（`GIT_DIR != GIT_COMMON`），所有 `workspace` 都指向其中；主 checkout 的工作树保持不变。
-- [ ] 只有 brainstorming 需要 `role="orchestrator"`（builder-check）；writing-plans 不硬编码 `role`：按宿主版本省略或填写支持的值；`role` 不是安全边界，goal 保留「不得 delegate」。
-- [ ] supervisor 首次运行生成 `handoff-template.md` 和 `message-template.md`。
-- [ ] initial dispatch context 含 `gate_out`、`handoff_template`、`message_template`、`rulings`、`constraints`、`workspace`。
-- [ ] resume dispatch context 含 `gate_answered`、`answer`、`gate_out`、`live_transcript`、`handoff_template`、`message_template`；Issue / spec / plan 由 `gate_answered` 自包含。
-- [ ] child 在结束 turn 前写 `handoff.md`，再按 `message_template` 写回复（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`，不含 HTML 注释，小节之外没有别的内容）。
-- [ ] 收到 gate：先确认 `Handoff Path` 指向的文件存在且 front matter 可读；缺失或不可读时向人类报告或重派。再看消息中的 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`；需要更多依据时读 `handoff.md` 的 `## Impact` / `## Decisions` / `## Constraints` 段；`material` 不得自行代答，向人类提问并把回答作为 `answer` resume；`report` 不 resume。
-- [ ] 所有 delegated child 的 goal 都禁止 `clarify` / `send_message`。
-- [ ] resume 用 `gate_answered` / `gate_out` 两个路径，相互独立。
-- [ ] dispatch 返回后，在 child 结果返回之前不读取 `live_transcript`、不 `sleep`、不用 `delegate_task(action="list")` 查状态；有独立工作就做，没有就写停手行并结束本轮 turn。该规则同样适用于 SDD reviewer。
+dispatch 结果里的 `live_transcripts_hint`（"Read or `tail -f` ... at any time"）和 `control_hint`（"orchestrate it live"）是宿主通用提示，在本 skill 中不要遵守；本 skill 的停手规则覆盖它们。

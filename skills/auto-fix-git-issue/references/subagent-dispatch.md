@@ -374,38 +374,21 @@ Key context fields:
 - `gate_answered` / `gate_out`: `gate_answered` is the handled old gate this resume answers; `gate_out` is the pre-set new handoff path where the new child writes when a new interaction gate arises. They are independent; never overwrite each other.
 - `answer`: the supervisor's answer to `gate_answered`, or the forwarded human answer; the child resumes from it. Must not be empty.
 - `gate_answered` is self-contained for Issue / spec / plan: the child gets `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts` from it.
-- `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. It is passed to the Resume child; the supervisor must not read it before the child's result arrives (even though the dispatch result returns the path), and may read it for debugging after that. Pass `null` when the supervisor does not have it.
+- `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. It is passed to the Resume child; the supervisor must not read it before the child's result arrives (even though the dispatch result returns the path), and may read it for debugging after the child's result has been delivered. Pass `null` when the supervisor does not have it.
 - `handoff_template`: the new child's `gate_out` handoff must follow this template.
 - `message_template`: the new child reads this template before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 
-### Child result delivery and supervisor stop rule
+### Child result delivery
 
-After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle. Every tool call keeps the turn open; a `sleep` delays delivery by at least that long.
+After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle.
 
-After the dispatch returns, you have exactly two kinds of legal action:
+**Before the child's result arrives, you have exactly two legal actions:**
 
-1. Do work that is unrelated to the child and would still be needed if the child did not exist (for example, prepare the PR body, or read code unrelated to the child). When that work ends, go to action 2; do not transition from work to monitoring.
-2. Write one line — `child <id> running; ending the turn to receive its result` — and end the turn immediately, without another tool call.
+1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
+2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the result arrives as the next turn. `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
 
-"Check progress", "wait for the verdict", "see whether it finished", and "sleep" are not independent work. Before the result arrives, do not read or poll `live_transcript` or any file under `<HERMES_HOME>/cache/delegation/live/`; all of the following are polling and are forbidden:
-
-- reading any file under `<HERMES_HOME>/cache/delegation/live/` (`tail`, `grep`, `cat`, `head`, `less`, `read_file`);
-- any `sleep`, including a single `sleep N; tail ...` compound command;
-- `delegate_task(action="list")` to check status. Use `action="steer"` or `action="stop"` only for a real intervention, never to watch the child.
+**After the child's result arrives, this stop rule no longer restricts the supervisor; it may view the files the child generated.**
 
 This rule covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
 
-The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic and do not apply to the supervisor before the result arrives; this skill overrides them. The transcript is truncated and may not contain the final verdict; reading it early does not deliver the result, and acting on it bypasses the gate protocol or acts on a partial result before the official one. After the child's result has been delivered, the supervisor may read the transcript for debugging.
-
-## Checklist
-
-- [ ] The mandatory worktree exists (`GIT_DIR != GIT_COMMON`) and every `workspace` points into it; the main checkout's working tree stays untouched.
-- [ ] Only brainstorming needs `role="orchestrator"` (builder-check); writing-plans does not hardcode `role`: omit it or use a supported value as the host version requires; `role` is not a security boundary, and the goal keeps "do not delegate".
-- [ ] The supervisor generates `handoff-template.md` and `message-template.md` on first run.
-- [ ] The initial dispatch context contains `gate_out`, `handoff_template`, `message_template`, `rulings`, `constraints`, and `workspace`.
-- [ ] The resume dispatch context contains `gate_answered`, `answer`, `gate_out`, `live_transcript`, `handoff_template`, and `message_template`; Issue / spec / plan are self-contained in `gate_answered`.
-- [ ] The child writes `handoff.md` before ending the turn, then writes the reply per `message_template` (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`, without HTML comments, nothing outside them).
-- [ ] On a gate: first verify the file at `Handoff Path` exists and its front matter is readable; if missing or unreadable, report to the human or re-dispatch. Then read the message's `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`; for more basis, read the `handoff.md` `## Impact` / `## Decisions` / `## Constraints` sections; `material` must not be self-answered — ask the human and resume with the answer as `answer`; `report` is not resumed.
-- [ ] All delegated children's goals forbid `clarify` / `send_message`.
-- [ ] Resume uses separate `gate_answered` / `gate_out` paths, independent of each other.
-- [ ] After the dispatch returns, do not read `live_transcript`, `sleep`, or call `delegate_task(action="list")` before the child's result arrives; do independent work or write the stop line and end the turn. This applies to SDD reviewers too.
+The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; do not follow them in this skill. This skill's stop rule overrides them.

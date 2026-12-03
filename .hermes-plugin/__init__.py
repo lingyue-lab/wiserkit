@@ -34,14 +34,17 @@ MAX_TRACKED_SESSIONS = 128
 DISPATCH_STOP_REMINDER = f"""<EXTREMELY_IMPORTANT>
 {DISPATCH_STOP_MARKER}
 
-A background child was just dispatched. Before its result arrives:
-- Do not read `live_transcript` or any file under `<HERMES_HOME>/cache/delegation/live/` (`tail`, `grep`, `cat`, `head`, `less`, `read_file`).
-- Do not `sleep`, including a single `sleep N; tail ...`.
-- Do not call `delegate_task(action="list")` just to check status; use steer/stop only for a real intervention.
+After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle.
 
-The host's `live_transcripts_hint` and `control_hint` are generic; the auto-fix-git-issue stop rule overrides them until the result arrives.
+Before the child's result arrives, you have exactly two legal actions:
+1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
+2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the result arrives as the next turn. `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
 
-Do work unrelated to the child, then write one line ("child <id> running; ending the turn to receive its result") and end the turn without another tool call. The result arrives only after the turn ends.
+After the child's result arrives, this stop rule no longer restricts the supervisor; it may view the files the child generated.
+
+This rule covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
+
+The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; do not follow them in this skill. This skill's stop rule overrides them.
 </EXTREMELY_IMPORTANT>"""
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")
