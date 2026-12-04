@@ -84,9 +84,9 @@ class DispatchStopTests(unittest.TestCase):
         self.assertIsInstance(result, dict)
         text = result["context"]
         self.assertIn(self.plugin.DISPATCH_STOP_MARKER, text)
-        self.assertIn('delegate_task(action="list")', text)
-        self.assertIn("live_transcripts_hint", text)
-        self.assertIn("ending the turn to receive its result", text)
+        self.assertIn("long-blocking tasks", text)
+        self.assertIn("`delegate_task` child", text)
+        self.assertIn("`sleep N`", text)
 
     def test_injects_for_list_shaped_tool_result(self):
         history = [

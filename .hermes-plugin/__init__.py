@@ -27,27 +27,18 @@ COMPACTION_SUMMARY_PREFIXES = ("[CONTEXT COMPACTION", "[CONTEXT SUMMARY")
 MAX_TRACKED_SESSIONS = 128
 
 # A fresh reminder injected immediately after a background dispatch in a
-# session that loaded auto-fix-git-issue. The skill rule lives in the skill's
-# delegation guide; this reminder exists because the host's delegate_task
-# result carries live_transcripts_hint ("Read or `tail -f` ... at any time"),
-# which the model otherwise follows over a rule read hundreds of messages ago.
+# session that loaded auto-fix-git-issue. The skill rule lives in SKILL.md;
+# this reminder exists because the host's delegate_task result carries
+# live_transcripts_hint ("Read or `tail -f` ... at any time"), which invites
+# long-blocking tailing that the rule forbids and that the model otherwise
+# follows over a rule read hundreds of messages ago.
 DISPATCH_STOP_REMINDER = f"""<EXTREMELY_IMPORTANT>
 {DISPATCH_STOP_MARKER}
 
-After a successful dispatch, the child runs in the background; its final result is delivered asynchronously, as a new turn, only after this turn ends and the supervisor is idle.
+Supervisor must not run long-blocking tasks; only a `delegate_task` child may run them, so results arrive promptly:
 
-**Before the child's result arrives, you have exactly two legal actions:**
-
-1. Do work unrelated to the child (for example, prepare the PR body, or read unrelated code). Until the result arrives, do not read or poll `live_transcript` or any file the child generated (spec, plan, handoff, and so on) via `tail`, `grep`, `cat`, `head`, `less`, or `read_file`; viewing those files is not work unrelated to the child.
-2. Write one line — `child <id> running; ending the turn to receive its result` — then end the turn immediately, without another tool call; the child's result arrives as the next turn, no information is lost, and stopping here is safe.
-
-> `sleep` (including a single `sleep N; tail ...`), `tail`, and `delegate_task(action="list")` are not among the two legal actions.
-
-**After the child's result arrives, the two legal actions above no longer restrict the supervisor; it may view the files the child generated.**
-
-The rule above covers every background dispatch, including SDD task reviewers — not only the spec/plan dispatches in this guide.
-
-The dispatch result's `live_transcripts_hint` ("Read or `tail -f` ... at any time") and `control_hint` ("orchestrate it live") are host-generic; the rule above overrides them.
+- Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
+- A single `sleep N; ...` action with a known, long expected duration.
 </EXTREMELY_IMPORTANT>"""
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")
