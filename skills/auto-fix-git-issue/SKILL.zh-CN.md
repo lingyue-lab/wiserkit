@@ -16,7 +16,7 @@ description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统�
 supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能通过 `delegate_task` 让 child 来执行：
 
 - 相同的动作重复多次以确认条件达成：比如重复 `poll` 某个进程状态、重复 `cat` 某个文件等。child 重复这些动作时，必须在动作之间插入 `sleep N` 来控制间隔。
-- 单次 `sleep N; ...` 动作：这类动作的预期时间明确，且耗时较长，只能由 child 来执行。
+- 单次包含 `sleep N` 动作：比如 `cd ... && sleep N ...`、`sleep N ...` 等。这类动作的预期时间明确，且耗时较长，只能由 child 来执行。
 
 **pipeline 拼装复用：** 你复用 superpowers 技能，通过构造 pipeline（`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`）完成 issue 端到端交付。按名调用原生技能，不按路径读取或改写其文本。
 
@@ -161,7 +161,7 @@ digraph auto_fix_git_issue {
 
 ### 交互门处理
 
-交互门分两类：**审批请求（approved / denied）**、**非审批提问（choice、open question 等）**；另有一类仅由 supervisor 作为 controller 预选的菜单（第 4 行）。supervisor 对第 1–3 行自主代答——预授权不是无条件批准：每个决定都要过对应判据；判据无法裁决时向人类提问（见下），且不向人类展示菜单。SDD 主体自身产生的交互除外；SDD 收尾调用的 finishing 不在此列，按第 4 行处理。
+交互门分两类：**审批请求（approved / denied）**、**非审批提问（choice、open question 等）**；另有一类仅由 supervisor 作为 controller 预选的菜单（第 4 行）。supervisor 对第 1–3 行自主代答——预授权不是无条件批准：每个决定都要过对应判据；判据无法裁决时向人类提问（见下）。SDD 主体自身产生的交互除外；SDD 收尾调用的 finishing 不在此列，按第 4 行处理。
 
 本 pipeline 中，supervisor 作为这些原生技能的 human partner；下表第 1–4 行的处理显式覆盖原生技能中要求人类确认、选择菜单或等待回答的对应段落。
 
