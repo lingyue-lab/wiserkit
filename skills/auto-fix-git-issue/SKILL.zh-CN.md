@@ -13,11 +13,16 @@ description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统�
 - `superpowers:subagent-driven-development` 主体自身产生交互：不裁决代答，直接问人类；回答后继续 SDD。
 - finishing 的 base branch 无法推导：直接问人类要 base branch，拿到后继续 finishing。
 
+supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能通过 `delegate_task` 让 child 来执行：
+
+- 相同的动作重复多次以确认条件达成：比如重复 `poll` 某个进程状态、重复 `cat` 某个文件等。child 重复这些动作时，必须在动作之间插入 `sleep N` 来控制间隔。
+- 单次 `sleep N; ...` 动作：这类动作的预期时间明确，且耗时较长，只能由 child 来执行。
+
 **pipeline 拼装复用：** 你复用 superpowers 技能，通过构造 pipeline（`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`）完成 issue 端到端交付。按名调用原生技能，不按路径读取或改写其文本。
 
 **强制 worktree：** readiness 通过后、brainstorming 之前，必须用 `superpowers:using-git-worktrees` 创建并进入独立 worktree；本技能已预授权，不再询问人类。spec、plan 和 SDD 都在其中运行，主 checkout 的工作树不被修改。创建失败则停下问人类。创建前先读 [隔离 worktree 指南](./references/isolated-worktree.zh-CN.md)。
 
-**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。任何后台委派（含 SDD reviewer）返回后，遵守指南的 `### child 结果返回` 规则：不轮询 child；有独立工作就做，没有就结束本轮 turn。
+**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。
 
 **检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
 

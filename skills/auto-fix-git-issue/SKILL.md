@@ -13,11 +13,16 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 - `superpowers:subagent-driven-development`'s body produces an interaction: do not adjudicate; ask the human, then continue SDD.
 - A finishing base branch cannot be derived: ask the human for the base branch, then continue finishing.
 
+Supervisor must not run long-blocking tasks; only a `delegate_task` child may run them, so results arrive promptly:
+
+- Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
+- A single `sleep N; ...` action with a known, long expected duration.
+
 **Composed reuse:** Reuse superpowers skills by composing the pipeline (`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`) to deliver the Issue end to end. Call native skills by name; do not read or rewrite their text by path.
 
 **Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
-**Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol. After any background dispatch (including SDD reviewers), follow its `### Child result delivery` rule: do not poll the child; do independent work or end the turn.
+**Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol.
 
 **Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
 
