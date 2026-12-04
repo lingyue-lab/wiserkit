@@ -87,6 +87,7 @@ class DispatchStopTests(unittest.TestCase):
         self.assertIn("long-blocking tasks", text)
         self.assertIn("`delegate_task` child", text)
         self.assertIn("`sleep N`", text)
+        self.assertIn("`cd ... && sleep N ...`", text)
 
     def test_injects_for_list_shaped_tool_result(self):
         history = [

@@ -38,7 +38,7 @@ DISPATCH_STOP_REMINDER = f"""<EXTREMELY_IMPORTANT>
 Supervisor must not run long-blocking tasks; only a `delegate_task` child may run them, so results arrive promptly:
 
 - Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
-- A single `sleep N; ...` action with a known, long expected duration.
+- An action containing `sleep N` (e.g. `cd ... && sleep N ...`, `sleep N ...`) with a known, long duration.
 </EXTREMELY_IMPORTANT>"""
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)")
