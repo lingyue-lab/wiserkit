@@ -16,7 +16,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 Supervisor must not run long-blocking tasks; only a `delegate_task` child may run them, so results arrive promptly:
 
 - Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
-- A single `sleep N; ...` action with a known, long expected duration.
+- An action containing `sleep N` (e.g. `cd ... && sleep N ...`, `sleep N ...`) with a known, long duration.
 
 **Composed reuse:** Reuse superpowers skills by composing the pipeline (`superpowers:brainstorming -> superpowers:writing-plans -> superpowers:subagent-driven-development -> superpowers:finishing-a-development-branch`) to deliver the Issue end to end. Call native skills by name; do not read or rewrite their text by path.
 
@@ -161,7 +161,7 @@ Three checkpoints: after brainstorming, after the plan, and after execution crea
 
 ### Gate handling
 
-Interaction gates fall into two kinds: **approval requests (approved / denied)** and **non-approval questions (choices, open questions, and so on)**; a third kind, the menu row 4 preselects, is handled by the supervisor as controller. The supervisor adjudicates rows 1-3 itself: pre-authorization is not unconditional approval — every decision must pass the matching criteria; when the criteria cannot decide, ask the human (see below), and no menu is shown. SDD body interactions are excluded; the finishing call at the end is not part of them and follows row 4.
+Interaction gates fall into two kinds: **approval requests (approved / denied)** and **non-approval questions (choices, open questions, and so on)**; a third kind, the menu row 4 preselects, is handled by the supervisor as controller. The supervisor adjudicates rows 1-3 itself: pre-authorization is not unconditional approval — every decision must pass the matching criteria; when the criteria cannot decide, ask the human (see below). SDD body interactions are excluded; the finishing call at the end is not part of them and follows row 4.
 
 In this pipeline the supervisor acts as these native skills' human partner; the handling in rows 1–4 below explicitly overrides the native skills' corresponding instructions to confirm with the human, present a menu, or wait for an answer.
 
