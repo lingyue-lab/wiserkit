@@ -76,7 +76,7 @@ The plan dispatch.
 
 ## Upload
 
-The supervisor runs:
+The supervisor runs the command below, adding `--type gitea` when the Issue URL is on Gitea; the default is GitHub.
 
 ```bash
 scripts/upload_messages --event brainstorming_done --issue <issue-url> <repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_1.md

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Unit tests for skills/auto-fix-git-issue/scripts/upload_messages using a
-# PATH-shielded fake gh that records argv and the posted body.
+# Unit tests for skills/auto-fix-git-issue/scripts/upload_messages using
+# PATH-shielded fake gh/gt that record argv and the posted body.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -10,6 +10,7 @@ UPLOAD="$REPO_ROOT/skills/auto-fix-git-issue/scripts/upload_messages"
 FAILURES=0
 TEST_ROOT=""
 GH_LOG=""
+GT_LOG=""
 STATUS=0
 OUT=""
 
@@ -53,31 +54,31 @@ cleanup() {
   return 0
 }
 
-write_fake_gh() {
-  local bin_dir="$1"
+write_fake_cli() {
+  local bin_dir="$1" name="$2" fail_var="$3" posted_url="$4"
   mkdir -p "$bin_dir"
-  cat >"$bin_dir/gh" <<'EOF'
+  cat >"$bin_dir/$name" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
-echo "ARGS: $*" >>"$GH_LOG"
-if [[ "${FAKE_GH_FAIL:-0}" == "1" ]]; then
-  echo "fake gh failure" >&2
+echo "ARGS: \$*" >>"\${TEST_ROOT}/$name.log"
+if [[ "\${$fail_var:-0}" == "1" ]]; then
+  echo "fake $name failure" >&2
   exit 1
 fi
 bodyfile=""
 prev=""
-for arg in "$@"; do
-  if [[ "$prev" == "--body-file" ]]; then
-    bodyfile="$arg"
+for arg in "\$@"; do
+  if [[ "\$prev" == "--body-file" ]]; then
+    bodyfile="\$arg"
   fi
-  prev="$arg"
+  prev="\$arg"
 done
-if [[ -n "$bodyfile" && -f "$bodyfile" ]]; then
-  { echo "BODY-BEGIN"; cat "$bodyfile"; echo "BODY-END"; } >>"$GH_LOG"
+if [[ -n "\$bodyfile" && -f "\$bodyfile" ]]; then
+  { echo "BODY-BEGIN"; cat "\$bodyfile"; echo "BODY-END"; } >>"\${TEST_ROOT}/$name.log"
 fi
-echo "https://github.com/example/demo/issues/1#issuecomment-1"
+echo "$posted_url"
 EOF
-  chmod +x "$bin_dir/gh"
+  chmod +x "$bin_dir/$name"
 }
 
 run_upload() {
@@ -92,12 +93,18 @@ main() {
 
   local fake_bin="$TEST_ROOT/bin"
   GH_LOG="$TEST_ROOT/gh.log"
-  export GH_LOG
-  write_fake_gh "$fake_bin"
+  GT_LOG="$TEST_ROOT/gt.log"
+  export TEST_ROOT
+  write_fake_cli "$fake_bin" gh FAKE_GH_FAIL \
+    "https://github.com/example/demo/issues/1#issuecomment-1"
+  write_fake_cli "$fake_bin" gt FAKE_GT_FAIL \
+    "https://gitea.com/example/demo/issues/1#issuecomment-1"
   export PATH="$fake_bin:$PATH"
 
   local issue_url="https://github.com/example/demo/issues/7"
   local pr_url="https://github.com/example/demo/pull/9"
+  local gitea_issue_url="https://gitea.com/example/demo/issues/7"
+  local gitea_pr_url="https://gitea.com/example/demo/pulls/9"
 
   # --- usage errors --------------------------------------------------------
   run_upload
@@ -107,6 +114,20 @@ main() {
   assert_equals "$STATUS" "0" "--help exits 0"
   assert_contains "$OUT" "Usage:" "--help prints usage"
   assert_contains "$OUT" "--event" "--help documents --event"
+  assert_contains "$OUT" "--type github|gitea" "--help documents --type"
+
+  run_upload --type
+  assert_equals "$STATUS" "2" "--type without a value exits 2"
+  assert_contains "$OUT" "--type requires a value" \
+    "--type without a value explains why"
+
+  run_upload --type gitlab --event plan_done --issue "$issue_url" "summary text"
+  assert_equals "$STATUS" "2" "unknown --type exits 2"
+  assert_contains "$OUT" "unknown --type" "unknown --type explains why"
+
+  run_upload --type github --type gitea --event plan_done --issue "$issue_url" "summary text"
+  assert_equals "$STATUS" "2" "repeated --type exits 2"
+  assert_contains "$OUT" "give --type once" "repeated --type explains why"
 
   run_upload --issue "$issue_url" "summary text"
   assert_equals "$STATUS" "2" "missing --event exits 2"
@@ -226,6 +247,40 @@ main() {
   assert_contains "$(cat "$GH_LOG")" "- leading dash summary" \
     "literal summary after -- is posted verbatim"
 
+  # --- Gitea selection ------------------------------------------------------
+  : >"$GH_LOG"
+  : >"$GT_LOG"
+  run_upload --type github --event plan_done --issue "$issue_url" "Explicit github summary"
+  assert_equals "$STATUS" "0" "--type github posts"
+  assert_contains "$(cat "$GH_LOG")" "ARGS: issue comment $issue_url --body-file" \
+    "--type github selects gh"
+  assert_not_contains "$(cat "$GT_LOG")" "ARGS:" "--type github never calls gt"
+
+  : >"$GH_LOG"
+  : >"$GT_LOG"
+  run_upload --type gitea --event brainstorming_done --issue "$gitea_issue_url" \
+    "Gitea spec summary"
+  assert_equals "$STATUS" "0" "--type gitea posts to a Gitea Issue"
+  local gtlog
+  gtlog="$(cat "$GT_LOG")"
+  assert_contains "$gtlog" "ARGS: issue comment $gitea_issue_url --body-file" \
+    "Gitea Issue target and body file reach gt"
+  assert_contains "$gtlog" "stage: brainstorming" "Gitea post keeps the YAML stage"
+  assert_contains "$gtlog" "## Brainstorming Summary" \
+    "Gitea post keeps the visible heading"
+  assert_contains "$gtlog" "Gitea spec summary" "Gitea summary body is posted"
+  assert_not_contains "$(cat "$GH_LOG")" "ARGS:" "--type gitea never calls gh"
+
+  : >"$GH_LOG"
+  : >"$GT_LOG"
+  run_upload --type gitea --event whole_done --pr "$gitea_pr_url" \
+    "Gitea delivery summary"
+  assert_equals "$STATUS" "0" "--type gitea posts to a Gitea PR"
+  gtlog="$(cat "$GT_LOG")"
+  assert_contains "$gtlog" "ARGS: pr comment $gitea_pr_url --body-file" \
+    "Gitea PR target reaches gt pr comment"
+  assert_contains "$gtlog" "stage: whole" "Gitea PR post keeps the YAML stage"
+
   # --- empty inputs ---------------------------------------------------------
   STATUS=0
   OUT="$(printf '' | "$UPLOAD" --event plan_done --issue "$issue_url" - 2>&1)" || STATUS=$?
@@ -245,12 +300,35 @@ main() {
   assert_contains "$OUT" "gh pr comment failed: fake gh failure" \
     "gh failure is reported"
 
+  : >"$GT_LOG"
+  export FAKE_GT_FAIL=1
+  run_upload --type gitea --event whole_done --pr "$gitea_pr_url" \
+    "Delivery summary text"
+  unset FAKE_GT_FAIL
+  assert_equals "$STATUS" "1" "gt failure exits 1"
+  assert_contains "$OUT" "gt pr comment failed: fake gt failure" \
+    "gt failure is reported"
+
   : >"$GH_LOG"
   run_upload --event brainstorming_done --issue "$issue_url" \
     "token=abcdefghijklmnopqrstuvwx"
   assert_equals "$STATUS" "3" "secret-like summary exits 3"
   assert_not_contains "$(cat "$GH_LOG")" "ARGS:" "blocked summary never reaches gh"
   assert_contains "$OUT" "BLOCKED:" "blocked summary is reported"
+
+  : >"$GT_LOG"
+  run_upload --type gitea --event triage --issue "$gitea_issue_url" \
+    "token=abcdefghijklmnopqrstuvwx"
+  assert_equals "$STATUS" "3" "secret-like Gitea summary exits 3"
+  assert_not_contains "$(cat "$GT_LOG")" "ARGS:" \
+    "blocked Gitea summary never reaches gt"
+
+  : >"$GT_LOG"
+  run_upload --type gitea --event triage --issue "$gitea_issue_url" \
+    "gitea_pat_0123456789abcdef0123456789abcdef01234567"
+  assert_equals "$STATUS" "3" "Gitea fine-grained token exits 3"
+  assert_not_contains "$(cat "$GT_LOG")" "ARGS:" \
+    "Gitea token summary never reaches gt"
 
   echo
   if ((FAILURES > 0)); then

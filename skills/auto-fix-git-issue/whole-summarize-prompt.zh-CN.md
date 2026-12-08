@@ -111,7 +111,7 @@ Human review.
 
 ## 上传
 
-由 supervisor 执行：
+由 supervisor 执行下面的命令；PR URL 在 Gitea 上时加 `--type gitea`，默认是 GitHub。
 
 ```bash
 scripts/upload_messages --event whole_done --pr <pr-url> <repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_3.md

@@ -64,12 +64,12 @@ Write one line per paragraph, one line per list item, and one line per table row
 | `tests/shell-lint/test-lint-shell.sh` | The shell linter scans the right files and arguments |
 | `tests/version-bump/test-bump-version.sh` | Version bump, drift detection, and audit behavior |
 | `tests/hermes/` | Real `register(ctx)` against a faithful fake context: Path registration, descriptions, hook, bootstrap, compaction repair, dispatch stop reminder, layouts |
-| `tests/auto-fix-git-issue/test-upload-messages.sh` | Upload matrix, markers, secret blocking, and failures with a fake `gh` |
+| `tests/auto-fix-git-issue/test-upload-messages.sh` | Upload matrix, markers, secret blocking, and failures with fake `gh`/`gt` |
 | `scripts/lint-shell.sh` | Repository shell syntax (ShellCheck optional) |
 
 Conventions:
 
-- No network access in tests. Fake `gh` and `shellcheck` via `PATH` shielding.
+- No network access in tests. Fake `gh`, `gt`, and `shellcheck` via `PATH` shielding.
 - Python tests use the standard library `unittest`; do not add pytest, jq, yq, node, or other runtime dependencies.
 - Fixtures live in `mktemp` directories with cleanup traps.
 - Add every new suite to `tests/run-all.sh`.

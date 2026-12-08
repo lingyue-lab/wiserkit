@@ -111,7 +111,7 @@ Human review.
 
 ## Upload
 
-The supervisor runs:
+The supervisor runs the command below, adding `--type gitea` when the PR URL is on Gitea; the default is GitHub.
 
 ```bash
 scripts/upload_messages --event whole_done --pr <pr-url> <repo>/.leap-aide/auto-fix-git-issue/sessions/<supervisor-session-id>/checkpoint_3.md

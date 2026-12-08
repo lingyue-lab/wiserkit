@@ -25,6 +25,7 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue`'s subagent dispatch goals now state the reply contract explicitly: the child's final message is exactly the `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path` template with nothing outside it, written as the reply text rather than into a file. `## Supplement` carries only decision-relevant facts the handoff does not already hold. The message template carries the same contract.
 - `auto-fix-git-issue` now forbids the supervisor from running long-blocking tasks so child results are delivered promptly: repeated actions to confirm a condition (repeated polling, repeated `cat`) and a single `sleep N; ...` action may only run in a `delegate_task` child, with `sleep N` between a child's repeats. The delegation guide's per-dispatch stop section is removed; the Hermes plugin still injects the rule at the dispatch result so it survives a long context.
 - `auto-fix-git-issue` checkpoint summaries now match the Issue's language: the three summary prompts state that the Issue author is the reader, so an English summary under a Chinese Issue is ruled out.
+- `auto-fix-git-issue` now syncs checkpoints and Rulings to Gitea as well as GitHub: `scripts/upload_messages` takes `--type github|gitea` and posts through `gh` (the default) or `gt`; the checkpoint prompts and the checkpoint sync guide say when to pass `--type gitea`, and the secret blocker now recognizes `gitea_pat_` tokens.
 
 ## v0.1.0 (2026-11-20)
 

@@ -18,7 +18,7 @@ The first bundled skill is `auto-fix-git-issue`.
 
 | Skill | Invocation | What it does |
 |---|---|---|
-| `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue (GitHub URL, Issue text, or another Issue system) → readiness gate → brainstorming spec → plan → delivery through the unmodified `superpowers:subagent-driven-development` (which ends by invoking `superpowers:finishing-a-development-branch` to create the PR). Three checkpoint summaries are synced back as Issue/PR comments: the approved spec, the plan, and the whole delivery; checkpoint 3's Delivery Summary includes the SDD final whole-branch review verdict, findings with resolution, and the scoped re-review outcome, with an optional collapsed details appendix for the original reports; adjudications and human-answer Rulings are synced to the Issue. |
+| `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue (GitHub/Gitea URL, Issue text, or another Issue system) → readiness gate → brainstorming spec → plan → delivery through the unmodified `superpowers:subagent-driven-development` (which ends by invoking `superpowers:finishing-a-development-branch` to create the PR). Three checkpoint summaries are synced back as Issue/PR comments: the approved spec, the plan, and the whole delivery; checkpoint 3's Delivery Summary includes the SDD final whole-branch review verdict, findings with resolution, and the scoped re-review outcome, with an optional collapsed details appendix for the original reports; adjudications and human-answer Rulings are synced to the Issue. |
 
 On Hermes before 0.22, plugin skills are not listed in the system prompt's available-skills index, so the plugin injects a short hint with the bundled skill names and descriptions on the first turn and repairs that hint after a compaction if it was summarized away. On Hermes 0.22.0 and later, plugin skills are listed natively in the index (descriptions are clipped to 60 characters by default); the hint remains as a full-description supplement. A skill body is loaded only when you invoke it.
 
@@ -98,7 +98,7 @@ The runner covers:
 | Shell lint helper | `tests/shell-lint/test-lint-shell.sh` |
 | Version bump tooling | `tests/version-bump/test-bump-version.sh` |
 | Hermes registration + bootstrap | `python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v` |
-| `upload_messages` with fake `gh` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
+| `upload_messages` with fake `gh`/`gt` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
 | Repository shell lint | `scripts/lint-shell.sh` |
 
 No network and no third-party tools are required. See [docs/testing.md](docs/testing.md).
