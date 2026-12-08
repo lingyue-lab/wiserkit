@@ -8,8 +8,8 @@
 # the child reads before replying must carry the same contract.
 #
 # It also checks the supervisor-side no-long-blocking rule: repeated actions
-# to confirm a condition and a single `sleep N; ...` action run only in a
-# `delegate_task` child, in both language twins.
+# to confirm a condition and a single action containing `sleep N` run only in
+# a `delegate_task` child, in both language twins.
 #
 # Usage: tests/auto-fix-git-issue/test-dispatch-reply-contract.sh
 set -euo pipefail
@@ -98,11 +98,11 @@ skill_zh="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/SKILL.zh-CN.md")"
 assert_contains "$skill" 'long-blocking tasks' "the skill forbids long-blocking supervisor work"
 assert_contains "$skill" '`delegate_task` child' "the skill routes long-blocking work to a delegate_task child"
 assert_contains "$skill" '`sleep N`' "the skill requires sleep between repeated child actions"
-assert_contains "$skill" '`sleep N; ...`' "the skill names the single sleep action"
+assert_contains "$skill" '`cd ... && sleep N ...`' "the skill names an embedded sleep action"
 assert_contains "$skill_zh" '长时间阻塞任务' "the zh skill forbids long-blocking supervisor work"
 assert_contains "$skill_zh" '`delegate_task`' "the zh skill routes long-blocking work to delegate_task"
 assert_contains "$skill_zh" '`sleep N`' "the zh skill requires sleep between repeated child actions"
-assert_contains "$skill_zh" '`sleep N; ...`' "the zh skill names the single sleep action"
+assert_contains "$skill_zh" '`cd ... && sleep N ...`' "the zh skill names an embedded sleep action"
 
 if ((FAILURES > 0)); then
   echo "FAIL: $FAILURES dispatch guide check(s) failed" >&2
