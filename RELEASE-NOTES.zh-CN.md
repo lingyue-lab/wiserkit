@@ -25,7 +25,7 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 的 subagent dispatch goal 现在明确写出回复契约：child 的最终消息就是 `## Kind` / `## Gate` / `## Supplement` / `## Handoff Path` 四个小节，小节之外不写任何内容，以回复正文而不是文件的形式写出；`## Supplement` 只放 handoff 里没有的、对本次裁决有影响的关键事实。消息模板同样带上了这份契约。
 - `auto-fix-git-issue` 现在禁止 supervisor 执行长时间阻塞任务，以保证 child 结果及时投递：重复动作（重复轮询、重复 `cat`）和单次 `sleep N; ...` 动作只能交给 `delegate_task` child 执行，child 重复动作时必须在动作之间插入 `sleep N`。委派指南中的 dispatch 后停手章节被移除；Hermes 插件仍会在 dispatch 结果处注入该规则，避免它在长上下文中失效。
 - `auto-fix-git-issue` 的检查点总结现在与 Issue 使用同一种语言：三份总结提示词明确读者是 Issue 提出者，中文 Issue 不会再产出英文总结。
-- `auto-fix-git-issue` 现在除了 GitHub 也支持同步到 Gitea：`scripts/upload_messages` 新增 `--type github|gitea`，分别通过 `gh`（默认）或 `gt` 发布；检查点提示词和检查点同步指南说明了何时传 `--type gitea`，密钥阻断也能识别 `gitea_pat_` 令牌。
+- `auto-fix-git-issue` 现在除了 GitHub 也支持同步到 Gitea：`scripts/upload_messages` 新增 `--type github|gitea`，分别通过 `gh`（默认）或 `gt` 发布；检查点提示词和消息同步指南说明了何时传 `--type gitea`，密钥阻断也能识别 `gitea_pat_` 令牌。
 
 ## v0.1.0 (2026-11-20)
 

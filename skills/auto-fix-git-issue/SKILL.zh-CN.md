@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### 检查点
 
-三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。checkpoint 3 的 Delivery Summary 包含 SDD final review；可选的折叠 `<details>` 附录可以放抹除敏感信息后的原始报告。提示词模板、上传目标和失败处理见 [检查点同步指南](./references/checkpoint-sync.zh-CN.md)。
+三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。checkpoint 3 的 Delivery Summary 包含 SDD final review；可选的折叠 `<details>` 附录可以放抹除敏感信息后的原始报告。提示词模板、上传目标和失败处理见 [消息同步指南](./references/messages-sync.zh-CN.md)。
 
 ### 交互门处理
 

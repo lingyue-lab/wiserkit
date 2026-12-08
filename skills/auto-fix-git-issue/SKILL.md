@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### Checkpoints
 
-Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Checkpoint 3's Delivery Summary includes the SDD final review; an optional collapsed `<details>` appendix may carry redacted original reports. Prompt templates, upload targets, and failure handling: [checkpoint sync guide](./references/checkpoint-sync.md).
+Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Checkpoint 3's Delivery Summary includes the SDD final review; an optional collapsed `<details>` appendix may carry redacted original reports. Prompt templates, upload targets, and failure handling: [message sync guide](./references/messages-sync.md).
 
 ### Gate handling
 

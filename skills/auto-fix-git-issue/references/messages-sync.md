@@ -1,14 +1,14 @@
 ---
-title: Checkpoint sync
+title: Message sync
 ---
 
 <div align="center">
 
-**English** | [中文](checkpoint-sync.zh-CN.md)
+**English** | [中文](messages-sync.zh-CN.md)
 
 </div>
 
-# Checkpoint sync
+# Message sync
 
 Part of the `auto-fix-git-issue` skill.
 

@@ -1,14 +1,14 @@
 ---
-title: 检查点同步
+title: 消息同步
 ---
 
 <div align="center">
 
-[English](checkpoint-sync.md) | **中文**
+[English](messages-sync.md) | **中文**
 
 </div>
 
-# 检查点同步
+# 消息同步
 
 属于 `auto-fix-git-issue` 技能。
 
