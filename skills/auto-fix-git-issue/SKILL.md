@@ -24,7 +24,7 @@ Supervisor must not run long-blocking tasks; only a `delegate_task` child may ru
 
 **Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol.
 
-**Checkpoint sync:** Checkpoint summaries and Rulings upload via `scripts/upload_messages` (`gh`/`gt`); see [Checkpoints](#checkpoints) below.
+**Message sync:** Key messages (checkpoint summaries and Rulings) upload via `scripts/upload_messages` (`gh`/`gt`). Read the [message sync guide](./references/messages-sync.md) before syncing.
 
 ## When to use
 
@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### Checkpoints
 
-Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Checkpoint 3's Delivery Summary includes the SDD final review; an optional collapsed `<details>` appendix may carry redacted original reports. Prompt templates, upload targets, and failure handling: [message sync guide](./references/messages-sync.md).
+Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Sync each checkpoint's messages as the message sync guide describes.
 
 ### Gate handling
 

@@ -24,7 +24,7 @@ supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的�
 
 **spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。
 
-**检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传（`gh`/`gt`）；见下方「检查点」。
+**消息同步：** 关键节点消息（检查点总结 + Ruling）通过 `scripts/upload_messages` 上传（`gh`/`gt`）。同步前先读 [消息同步指南](./references/messages-sync.zh-CN.md)。
 
 ## 何时使用
 
@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### 检查点
 
-三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。checkpoint 3 的 Delivery Summary 包含 SDD final review；可选的折叠 `<details>` 附录可以放抹除敏感信息后的原始报告。提示词模板、上传目标和失败处理见 [消息同步指南](./references/messages-sync.zh-CN.md)。
+三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。检查点需按照「消息同步指南」同步消息。
 
 ### 交互门处理
 
