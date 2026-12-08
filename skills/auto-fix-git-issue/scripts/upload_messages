@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 #
 # upload_messages — post one checkpoint summary or triage Ruling to a GitHub
-# Issue or PR.
+# or Gitea Issue or PR.
 #
 # Usage:
-#   upload_messages --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
+#   upload_messages [--type github|gitea] --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
 #   upload_messages --stage STAGE ...   (deprecated alias for --event)
 #   upload_messages --help
 #
+# TYPE    github (default) posts through `gh`; gitea posts through `gt`
 # EVENT   one of:
 #           brainstorming_done (Issue)
 #           plan_done          (Issue)
 #           whole_done         (PR)
 #           triage             (Issue)
 #         The legacy STAGE values brainstorming, plan, and whole are accepted.
-# TARGET  a GitHub Issue/PR URL or number accepted by `gh issue comment` /
-#         `gh pr comment` (a full URL works from any directory)
+# TARGET  a GitHub or Gitea Issue/PR URL or number accepted by the selected
+#         CLI's `issue comment` / `pr comment` (a full URL works from any
+#         directory; a bare number needs repository context)
 # SUMMARY one of:
 #           -       read from stdin
 #           PATH    read from an existing file
@@ -30,7 +32,7 @@
 #
 # Exit codes:
 #   0  posted
-#   1  gh failed or is missing
+#   1  gh/gt failed or is missing
 #   2  usage error
 #   3  secret-like content blocked
 set -euo pipefail
@@ -38,16 +40,18 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  upload_messages --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
+  upload_messages [--type github|gitea] --event EVENT (--issue TARGET | --pr TARGET) SUMMARY
 
+TYPE    github (default) posts through `gh`; gitea posts through `gt`
 EVENT   one of:
           brainstorming_done  Issue
           plan_done           Issue
           whole_done          PR
           triage              Issue
         Legacy --stage values brainstorming, plan, and whole are also accepted.
-TARGET  a GitHub Issue/PR URL or number accepted by `gh issue comment` /
-        `gh pr comment` (a full URL works from any directory)
+TARGET  a GitHub or Gitea Issue/PR URL or number accepted by the selected
+        CLI's `issue comment` / `pr comment` (a full URL works from any
+        directory; a bare number needs repository context)
 SUMMARY one of:
           -       read from stdin
           PATH    read from an existing file
@@ -60,7 +64,7 @@ The posted comment is prefixed with:
   ---
   ## <label>
 
-Exit codes: 0 posted, 1 gh failed, 2 usage, 3 secret-like content blocked.
+Exit codes: 0 posted, 1 gh/gt failed, 2 usage, 3 secret-like content blocked.
 EOF
 }
 
@@ -74,7 +78,7 @@ die() {
 contains_secret() {
   local text="$1"
   grep -Eq \
-    'gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|ghs_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[0-9A-Za-z-]{10,}|(api[_-]?key|secret|token|password|passwd)[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9/+_.-]{16,}' \
+    'gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|gitea_pat_[A-Za-z0-9_]{22,}|ghs_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[0-9A-Za-z-]{10,}|(api[_-]?key|secret|token|password|passwd)[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9/+_.-]{16,}' \
     <<<"$text"
 }
 
@@ -84,12 +88,19 @@ label=""
 expected_kind=""
 kind=""
 target=""
+provider=""
 
 while (($# > 0)); do
   case "$1" in
     -h | --help)
       usage
       exit 0
+      ;;
+    --type)
+      (($# >= 2)) || die "--type requires a value"
+      [[ -z "$provider" ]] || die "give --type once"
+      provider="$2"
+      shift 2
       ;;
     --event)
       (($# >= 2)) || die "--event requires a value"
@@ -163,6 +174,13 @@ case "$event" in
     ;;
 esac
 
+provider="${provider:-github}"
+case "$provider" in
+  github) cli="gh" ;;
+  gitea) cli="gt" ;;
+  *) die "unknown --type: $provider (expected github or gitea)" ;;
+esac
+
 [[ -n "$kind" ]] || die "missing --issue TARGET or --pr TARGET"
 [[ -n "$target" ]] || die "target must not be empty"
 [[ "$target" != -* ]] || die "target looks like an option: $target"
@@ -191,8 +209,8 @@ if contains_secret "$text"; then
   exit 3
 fi
 
-if ! command -v gh >/dev/null 2>&1; then
-  echo "error: gh is not on PATH" >&2
+if ! command -v "$cli" >/dev/null 2>&1; then
+  echo "error: $cli is not on PATH (needed for --type $provider)" >&2
   exit 1
 fi
 
@@ -209,9 +227,9 @@ trap 'rm -f "$body"' EXIT
   printf '%s\n' "$text"
 } >"$body"
 
-if ! result="$(gh "$kind" comment "$target" --body-file "$body" 2>&1)"; then
-  printf 'error: gh %s comment failed: %s\n' "$kind" "$result" >&2
+if ! result="$("$cli" "$kind" comment "$target" --body-file "$body" 2>&1)"; then
+  printf 'error: %s %s comment failed: %s\n' "$cli" "$kind" "$result" >&2
   exit 1
 fi
 
-printf 'POSTED: %s\n' "${result:-$kind $target event=$event}"
+printf 'POSTED: %s\n' "${result:-$cli $kind $target event=$event}"

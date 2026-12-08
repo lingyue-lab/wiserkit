@@ -1,6 +1,6 @@
 ---
 name: auto-fix-git-issue
-description: 从一个 Issue（GitHub URL、Issue 文本或其他 Issue 系统）端到端自动交付变更（spec → plan → 实现 → PR）；Issue 信息不足时先向人类提问补齐缺口，再继续。
+description: 从一个 Issue（GitHub/Gitea URL、Issue 文本或其他 Issue 系统）端到端自动交付变更（spec → plan → 实现 → PR）；Issue 信息不足时先向人类提问补齐缺口，再继续。
 ---
 
 # auto-fix-git-issue
@@ -24,7 +24,7 @@ supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的�
 
 **spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。
 
-**检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
+**消息同步：** 关键节点消息（检查点总结 + Ruling）通过 `scripts/upload_messages` 上传（`gh`/`gt`）。同步前先读 [消息同步指南](./references/messages-sync.zh-CN.md)。
 
 ## 何时使用
 
@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### 检查点
 
-三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。checkpoint 3 的 Delivery Summary 包含 SDD final review；可选的折叠 `<details>` 附录可以放抹除敏感信息后的原始报告。提示词模板、上传目标和失败处理见 [检查点同步指南](./references/checkpoint-sync.zh-CN.md)。
+三个检查点：brainstorming 之后、plan 之后、执行并创建 PR 之后。检查点需按照「消息同步指南」同步消息。
 
 ### 交互门处理
 
@@ -220,7 +220,7 @@ supervisor 代答或向人类提问时，信息源**只有** Issue、代码库�
 
 ## 硬性规则
 
-1. **不要绕过上传入口**：用 `gh ... comment` 直接发总结/Ruling 会丢 `stage` 标记；统一走 `scripts/upload_messages`。
+1. **不要绕过上传入口**：用 `gh/gt ... comment` 直接发检查点总结/Ruling 会丢 `stage` 标记；统一走 `scripts/upload_messages`。
 2. **Issue/PR 评论只放摘要或 Ruling**：不要粘贴 spec/plan 全文、其他子代理 report、原始对话/执行日志（含 `live_transcript`）、diff 或测试日志。final review 在可见的 Delivery Summary 里只做摘要；reviewer 的完整报告和 scoped re-review 报告只能放进可选的折叠 `<details>` 附录，并且必须先抹除本地绝对路径、session/delegation 标识和密钥。
 3. **SDD 账本只读（auto-fix 层）**：`progress.md` 由 SDD 维护，本管道只读，不写；以 SDD controller 身份运行时，按 SDD 自身的规则维护账本。
 4. **pipeline 在 worktree 中运行**：spec、plan 和 SDD 只能在强制步骤创建的 worktree 中执行。没有人类明确 Ruling 时，不得原地工作。

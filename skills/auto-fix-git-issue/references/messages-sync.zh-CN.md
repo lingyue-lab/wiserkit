@@ -1,14 +1,14 @@
 ---
-title: 检查点同步
+title: 消息同步
 ---
 
 <div align="center">
 
-[English](checkpoint-sync.md) | **中文**
+[English](messages-sync.md) | **中文**
 
 </div>
 
-# 检查点同步
+# 消息同步
 
 属于 `auto-fix-git-issue` 技能。
 
@@ -34,9 +34,11 @@ title: 检查点同步
 scripts/upload_messages --event triage --issue <issue-url> "Ruling: ... — ..."
 ```
 
+Gitea Issue 在命令中加 `--type gitea`；默认是 GitHub（`--type github`）。
+
 ## 失败处理
 
-`scripts/upload_messages` 仅支持 GitHub Issue/PR；其他 Issue 系统按“未同步”处理。若没有 Issue URL、`gh` 不可用，或某次上传失败，该次上传按“未同步”处理并继续；若 finishing 因此无法创建 PR（测试失败、仓库规则要求先由人类 review 等），停在 checkpoint 3 之前，向人类报告并等待决定，checkpoint 3 的 Delivery Summary 不上传。
+`scripts/upload_messages` 通过 `gh`（默认）发布到 GitHub Issue/PR，通过 `gt`（`--type gitea`）发布到 Gitea Issue/PR；其他 Issue 系统按“未同步”处理。若没有 Issue URL、所选 CLI（`gh` 或 `gt`）不可用，或某次上传失败，该次上传按“未同步”处理并继续。
 
 失败时只报告脚本错误；不要打印待发内容、重试或拆分长文本。
 

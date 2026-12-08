@@ -1,6 +1,6 @@
 ---
 name: auto-fix-git-issue
-description: End-to-end automated delivery of a change from an Issue (GitHub URL, Issue text, or another Issue system) — spec → plan → implementation → PR; when the Issue lacks enough information, ask the human to fill the gaps first, then continue.
+description: End-to-end automated delivery of a change from an Issue (GitHub/Gitea URL, Issue text, or another Issue system) — spec → plan → implementation → PR; when the Issue lacks enough information, ask the human to fill the gaps first, then continue.
 ---
 
 # auto-fix-git-issue
@@ -24,7 +24,7 @@ Supervisor must not run long-blocking tasks; only a `delegate_task` child may ru
 
 **Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol.
 
-**Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
+**Message sync:** Key messages (checkpoint summaries and Rulings) upload via `scripts/upload_messages` (`gh`/`gt`). Read the [message sync guide](./references/messages-sync.md) before syncing.
 
 ## When to use
 
@@ -157,7 +157,7 @@ digraph auto_fix_git_issue {
 
 ### Checkpoints
 
-Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Checkpoint 3's Delivery Summary includes the SDD final review; an optional collapsed `<details>` appendix may carry redacted original reports. Prompt templates, upload targets, and failure handling: [checkpoint sync guide](./references/checkpoint-sync.md).
+Three checkpoints: after brainstorming, after the plan, and after execution creates the PR. Sync each checkpoint's messages as the message sync guide describes.
 
 ### Gate handling
 
@@ -220,7 +220,7 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 
 ## Hard rules
 
-1. **Do not bypass the upload entry point**: posting summaries/Rulings with `gh ... comment` directly loses the `stage` marker; always use `scripts/upload_messages`.
+1. **Do not bypass the upload entry point**: posting checkpoint summaries/Rulings with `gh/gt ... comment` directly loses the `stage` marker; always use `scripts/upload_messages`.
 2. **Issue/PR comments hold only summaries or Rulings**: do not paste the full spec/plan, other subagent reports, raw dialogue/execution logs (including `live_transcript`), diffs, or test logs. The final review is summarized in the visible Delivery Summary; its reviewer report and scoped re-review may appear only in the optional collapsed `<details>` appendix, after redacting local absolute paths, session/delegation identifiers, and secrets.
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step. Do not work in place without an explicit human Ruling.

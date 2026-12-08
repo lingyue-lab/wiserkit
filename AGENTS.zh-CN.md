@@ -64,12 +64,12 @@ PR 模板要求一份由人类撰写、少于 200 词的摘要。跳过模板章
 | `tests/shell-lint/test-lint-shell.sh` | shell linter 扫描的文件与参数正确 |
 | `tests/version-bump/test-bump-version.sh` | 版本升级、漂移检测与审计行为 |
 | `tests/hermes/` | 用忠实的 fake context 跑真实 `register(ctx)`：Path 注册、描述、hook、bootstrap、compact 补注入、dispatch 停手提醒、布局 |
-| `tests/auto-fix-git-issue/test-upload-messages.sh` | 假 `gh` 下的上传矩阵、标记、密钥阻断与失败处理 |
+| `tests/auto-fix-git-issue/test-upload-messages.sh` | 假 `gh`/`gt` 下的上传矩阵、标记、密钥阻断与失败处理 |
 | `scripts/lint-shell.sh` | 仓库 shell 语法（ShellCheck 可选） |
 
 约定：
 
-- 测试不访问网络。假 `gh` 与 `shellcheck` 通过 `PATH` 遮蔽。
+- 测试不访问网络。假 `gh`、`gt` 与 `shellcheck` 通过 `PATH` 遮蔽。
 - Python 测试只用标准库 `unittest`；不要引入 pytest、jq、yq、node 等运行时依赖。
 - fixture 放在 `mktemp` 目录，并用 trap 清理。
 - 新增套件必须加入 `tests/run-all.sh`。

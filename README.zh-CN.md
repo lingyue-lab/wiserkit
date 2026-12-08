@@ -18,7 +18,7 @@ title: wiserkit
 
 | 技能 | 调用方式 | 作用 |
 |---|---|---|
-| `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue（GitHub URL、Issue 文本或其他 Issue 系统）→ 完备性门 → 头脑风暴 spec → plan → 经未修改的 `superpowers:subagent-driven-development` 交付（收尾调用 `superpowers:finishing-a-development-branch` 创建 PR）。三份检查点总结同步回 Issue/PR 评论：已批准的 spec、plan、整体交付；checkpoint 3 的 Delivery Summary 包含 SDD final whole-branch review 的 verdict、带处置的 findings 和 scoped re-review 结论，可选的折叠 details 附录放原始报告；代答与人类答复的 Ruling 同步回 Issue。 |
+| `auto-fix-git-issue` | `skill_view("wiserkit:auto-fix-git-issue")` | Issue（GitHub/Gitea URL、Issue 文本或其他 Issue 系统）→ 完备性门 → 头脑风暴 spec → plan → 经未修改的 `superpowers:subagent-driven-development` 交付（收尾调用 `superpowers:finishing-a-development-branch` 创建 PR）。三份检查点总结同步回 Issue/PR 评论：已批准的 spec、plan、整体交付；checkpoint 3 的 Delivery Summary 包含 SDD final whole-branch review 的 verdict、带处置的 findings 和 scoped re-review 结论，可选的折叠 details 附录放原始报告；代答与人类答复的 Ruling 同步回 Issue。 |
 
 在 Hermes 0.22 之前，插件技能不会出现在系统提示的可用技能索引中，因此插件在首轮注入一段简短提示，列出内置技能名与描述，并在 compact 后提示被摘要掉时补注入一次。Hermes 0.22.0 及以后会将插件技能原生列进索引（描述默认裁剪到 60 字符）；提示仍作为完整描述的补充保留。只有调用时才加载技能正文。
 
@@ -98,7 +98,7 @@ tests/run-all.sh
 | shell lint 脚本自身 | `tests/shell-lint/test-lint-shell.sh` |
 | 版本升级工具 | `tests/version-bump/test-bump-version.sh` |
 | Hermes 注册 + bootstrap | `python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v` |
-| `upload_messages` + 假 `gh` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
+| `upload_messages` + 假 `gh`/`gt` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
 | 仓库 shell lint | `scripts/lint-shell.sh` |
 
 不访问网络，也不依赖第三方工具。见 [docs/testing.zh-CN.md](docs/testing.zh-CN.md)。

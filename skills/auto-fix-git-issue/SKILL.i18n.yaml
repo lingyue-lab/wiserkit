@@ -7,8 +7,8 @@
   en: e3b0c44298fc1c14
   zh: e3b0c44298fc1c14
 /auto-fix-git-issue:
-  en: 099239f4d76e4f7d
-  zh: b0b32a068e6fdb24
+  en: 3bbfd214e5fa9d0f
+  zh: e37a66ae8c7ee6bc
 /auto-fix-git-issue/when-to-use:
   en: e3b0c44298fc1c14
   zh: e3b0c44298fc1c14
@@ -25,8 +25,8 @@
   en: ca4b3f5367e3ca20
   zh: 53b22fbeea170ec9
 /auto-fix-git-issue/pipeline-flow/checkpoints:
-  en: fb92912f0380c72b
-  zh: 49b780a4d525c002
+  en: c5e89faefd418db0
+  zh: 18bac2388974bf39
 /auto-fix-git-issue/pipeline-flow/gate-handling:
   en: 338e5c73309e322f
   zh: 4481f4c00e0904c0
@@ -43,5 +43,5 @@
   en: 8d400ae4a2d2c884
   zh: f4da7dbea71a3d15
 /auto-fix-git-issue/hard-rules:
-  en: 9aaba4de53a36899
-  zh: b1206d3031b32fc1
+  en: 8c5ed618ed4e1fc3
+  zh: d97b0be4b029eba1

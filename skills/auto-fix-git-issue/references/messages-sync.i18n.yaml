@@ -1,0 +1,23 @@
+# Bilingual-pair consistency record for messages-sync.md / messages-sync.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue/references/messages-sync.md
+/:
+  en: ed4a855002c7f7b6
+  zh: b1982f0561e3ca7c
+/message-sync:
+  en: c1881b826799b06a
+  zh: 7bcdd73f8c63fbb5
+/message-sync/checkpoints:
+  en: cf91c67bc75ac30d
+  zh: 080d4bedd487f996
+/message-sync/rulings:
+  en: 5594cbeab739c8a1
+  zh: 8f02435d3f7dda4b
+/message-sync/failure-handling:
+  en: 218fbda131b6223d
+  zh: a6a5bdd6d6ca1ede
+/message-sync/final-review:
+  en: d74ef2561cefaa4f
+  zh: 59e2410c30f5dffa
