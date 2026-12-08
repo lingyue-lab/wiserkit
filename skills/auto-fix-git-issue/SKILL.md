@@ -24,7 +24,7 @@ Supervisor must not run long-blocking tasks; only a `delegate_task` child may ru
 
 **Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol.
 
-**Checkpoint sync:** Checkpoint summaries and Rulings upload through `scripts/upload_messages`; see [Checkpoints](#checkpoints) below.
+**Checkpoint sync:** Checkpoint summaries and Rulings upload via `scripts/upload_messages` (`gh`/`gt`); see [Checkpoints](#checkpoints) below.
 
 ## When to use
 

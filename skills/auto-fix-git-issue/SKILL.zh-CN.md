@@ -24,7 +24,7 @@ supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的�
 
 **spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。
 
-**检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传；见下方「检查点」。
+**检查点同步：** 检查点总结和 Ruling 通过 `scripts/upload_messages` 上传（`gh`/`gt`）；见下方「检查点」。
 
 ## 何时使用
 

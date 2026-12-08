@@ -38,7 +38,7 @@ For a Gitea Issue, add `--type gitea` to the command; the default is GitHub (`--
 
 ## Failure handling
 
-`scripts/upload_messages` posts to GitHub Issues/PRs through `gh` (the default) and to Gitea Issues/PRs through `gt` (`--type gitea`); treat other Issue systems as "not synced". If there is no Issue URL, the selected CLI (`gh` or `gt`) is unavailable, or an upload fails, treat that upload as "not synced" and continue; if finishing therefore cannot create the PR (tests fail, repo rules require human review first, or another reason), stop before checkpoint 3, report to the human, and wait for their decision; do not upload the checkpoint 3 Delivery Summary.
+`scripts/upload_messages` posts to GitHub Issues/PRs through `gh` (the default) and to Gitea Issues/PRs through `gt` (`--type gitea`); treat other Issue systems as "not synced". If there is no Issue URL, the selected CLI (`gh` or `gt`) is unavailable, or an upload fails, treat that upload as "not synced" and continue.
 
 On failure, report only the script's error; do not print the pending content, retry, or split long text.
 
