@@ -220,7 +220,7 @@ On recovery, trust local files; Issue/PR comments are only for sync/audit. Read 
 
 ## Hard rules
 
-1. **Do not bypass the upload entry point**: posting summaries/Rulings with `gh/gt ... comment` directly loses the `stage` marker; always use `scripts/upload_messages`.
+1. **Do not bypass the upload entry point**: posting checkpoint summaries/Rulings with `gh/gt ... comment` directly loses the `stage` marker; always use `scripts/upload_messages`.
 2. **Issue/PR comments hold only summaries or Rulings**: do not paste the full spec/plan, other subagent reports, raw dialogue/execution logs (including `live_transcript`), diffs, or test logs. The final review is summarized in the visible Delivery Summary; its reviewer report and scoped re-review may appear only in the optional collapsed `<details>` appendix, after redacting local absolute paths, session/delegation identifiers, and secrets.
 3. **The SDD ledger is read-only to the auto-fix layer**: `progress.md` is maintained by SDD; this pipeline only reads it, never writes it. When acting as the SDD controller, follow SDD's own ledger rules.
 4. **The pipeline runs in the worktree**: spec, plan, and SDD execute only in the worktree from the mandatory step. Do not work in place without an explicit human Ruling.
