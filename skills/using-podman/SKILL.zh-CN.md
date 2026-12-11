@@ -32,7 +32,7 @@ command -v podman
 podman --version
 ```
 
-如果解析到别处（例如 `/usr/bin/podman`），或只有 `docker` 存在，停下。陈述目标布局并停止：二进制应位于 `$HOME/.local/bin/podman`，该目录必须在 `PATH` 上，安装方法由人类选择。绝不要自己安装、下载或编译引擎。绝不要回退到 `docker`。
+只有 `command -v podman` 输出 `$HOME/.local/bin/podman` 时门才通过。如果解析到别处（例如 `/usr/bin/podman`），或只有 `docker` 存在，停下。陈述目标布局并停止：二进制应位于 `$HOME/.local/bin/podman`，该目录必须在 `PATH` 上，全部引擎状态应位于 `$HOME` 下，安装方法由人类选择。绝不要自己安装、下载或编译引擎。绝不要回退到 `docker`。
 
 **门 2 —— 镜像存储在 `$HOME` 下。** 用与容器命令相同的环境检查引擎状态存放位置：
 
@@ -46,7 +46,7 @@ podman info --format '{{.Store.GraphRoot}}'
 CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf podman info --format '{{.Store.GraphRoot}}'
 ```
 
-该检查通过后，本次运行的**每一条** podman 命令都要加前缀 `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf`，让所有状态落进同一个存储。如果没有任何非侵入配置能让检查通过，停下把决定交给人类；系统级存储配置（`/etc` 下的任何东西）只能由他们批准，绝不是你。
+该检查通过后，为整次运行选定一种机制：**每一条** podman 命令都加前缀 `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf`，或在每条命令上携带指向 `$HOME` 下的 podman `--root` 与 `--runroot` 参数。无论哪种，所有状态都落进同一个已核验的存储。如果没有任何非侵入配置能让检查通过，停下把决定交给人类；系统级存储配置（`/etc` 下的任何东西）只能由他们批准，绝不是你。
 
 ## 运行测试
 
@@ -70,7 +70,7 @@ podman run -d --name test-runner-session -v "$PWD":/work -w /work docker.io/libr
 podman exec test-runner-session bash -c "pytest"
 ```
 
-逃逸舱绝不豁免清理：会话结束时 `podman rm -f test-runner-session`，并修剪本次运行所用存储中的悬空镜像（`podman image prune -f`）。后一次运行必须发现前一次没有残留容器或悬空镜像。
+逃逸舱绝不豁免清理：会话结束时 `podman rm -f test-runner-session`，并修剪本次运行所用存储中的悬空镜像（`podman image prune -f`；使用覆盖机制时同样带上 `CONTAINERS_STORAGE_CONF` 前缀）。后一次运行必须发现前一次没有残留容器或悬空镜像。
 
 ## 硬性规则
 
@@ -78,4 +78,3 @@ podman exec test-runner-session bash -c "pytest"
 2. **二进制硬门禁。** `podman` 必须解析到 `$HOME/.local/bin` 之下；在别处就带着目标布局停下——绝不自动安装，绝不静默继续用系统副本。
 3. **存储不变式。** 所有引擎状态必须解析到 `$HOME` 下，在与运行相同的环境下用 `podman info` 核验；失败先用非侵入手段修复（经 `CONTAINERS_STORAGE_CONF` 的用户 `storage.conf`），只有系统级改动才行时为人类停下。
 4. **默认一次性。** 除非命名逃逸舱有正当理由，否则 `podman run --rm`；无论哪种，清理是强制的，不是尽力而为。
-5. **无隐藏副作用。** 本技能的输出只有已核验 `$HOME` 存储中的容器与镜像；绝不改 `/etc`，绝不删软件包，绝不触碰 `$HOME` 之外的存储。

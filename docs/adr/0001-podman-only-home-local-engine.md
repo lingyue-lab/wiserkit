@@ -23,4 +23,4 @@ The using-podman skill isolates test runs in containers, and its engine contract
 
 - On a machine whose podman sits outside `$HOME/.local`, sessions cannot use the skill until the human migrates it; the stop message is intended behavior, not a bug.
 - When the default store is outside `$HOME`, every podman command of a run carries the same `CONTAINERS_STORAGE_CONF` prefix so all state lands in one verified store.
-- Reversing the contract later means re-touching every configured machine; write a new ADR and list this one among its Considered Options.
+- Reversing the contract later means re-touching every configured machine and re-briefing every session that relies on the contract; write a new ADR and list this one among its Considered Options.

@@ -32,7 +32,7 @@ command -v podman
 podman --version
 ```
 
-If the command resolves anywhere else (for example `/usr/bin/podman`), or only `docker` exists, stop. State the target layout and stop: the binary belongs at `$HOME/.local/bin/podman`, that directory must be on `PATH`, and the install method is the human's choice. Never install, download, or compile an engine yourself. Never fall back to `docker`.
+The gate passes only when `command -v podman` prints `$HOME/.local/bin/podman`. If it resolves anywhere else (for example `/usr/bin/podman`), or only `docker` exists, stop. State the target layout and stop: the binary belongs at `$HOME/.local/bin/podman`, that directory must be on `PATH`, all engine state belongs under `$HOME`, and the install method is the human's choice. Never install, download, or compile an engine yourself. Never fall back to `docker`.
 
 **Gate 2 — image storage under `$HOME`.** Check where the engine keeps its state, using the same environment your container commands will use:
 
@@ -46,7 +46,7 @@ If the graph root already resolves under `$HOME`, no override is needed; use pla
 CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf podman info --format '{{.Store.GraphRoot}}'
 ```
 
-When that check passes, prefix **every** podman command of this run with `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf` so all state lands in the same store. If no non-invasive configuration makes the check pass, stop and hand the decision to the human; changing system-level storage configuration (anything under `/etc`) is theirs to approve, never yours.
+When that check passes, commit to one mechanism for the whole run: prefix **every** podman command with `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf`, or pass podman's `--root` and `--runroot` flags pointing under `$HOME` on every command. Either way, all state lands in the same verified store. If no non-invasive configuration makes the check pass, stop and hand the decision to the human; changing system-level storage configuration (anything under `/etc`) is theirs to approve, never yours.
 
 ## Running tests
 
@@ -70,7 +70,7 @@ podman run -d --name test-runner-session -v "$PWD":/work -w /work docker.io/libr
 podman exec test-runner-session bash -c "pytest"
 ```
 
-The escape hatch never exempts cleanup: when the session ends, `podman rm -f test-runner-session`, and prune dangling images from the store the run used (`podman image prune -f`). A later run must find no leftover container or dangling image from a previous one.
+The escape hatch never exempts cleanup: when the session ends, `podman rm -f test-runner-session`, and prune dangling images from the store the run used (`podman image prune -f`, carrying the same `CONTAINERS_STORAGE_CONF` prefix when the override is in use). A later run must find no leftover container or dangling image from a previous one.
 
 ## Hard rules
 
@@ -78,4 +78,3 @@ The escape hatch never exempts cleanup: when the session ends, `podman rm -f tes
 2. **Binary hard gate.** `podman` must resolve under `$HOME/.local/bin`; anywhere else means stop with the target layout — never auto-install, never silently continue with the system copy.
 3. **Storage invariant.** All engine state must resolve under `$HOME`, verified with `podman info` under the same environment the run will use; fix failures non-invasively first (user `storage.conf` via `CONTAINERS_STORAGE_CONF`), and stop for the human when only system-level changes would work.
 4. **Throwaway by default.** `podman run --rm` unless the named escape hatch is justified; either way, cleanup is mandatory, not best-effort.
-5. **No hidden side effects.** The skill's only outputs are containers and images in the verified `$HOME` store; it never edits `/etc`, never removes packages, and never touches a store outside `$HOME`.
