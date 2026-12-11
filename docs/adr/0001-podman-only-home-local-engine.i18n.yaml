@@ -1,0 +1,17 @@
+# Bilingual-pair consistency record for 0001-podman-only-home-local-engine.md / 0001-podman-only-home-local-engine.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write docs/adr/0001-podman-only-home-local-engine.md
+/:
+  en: 5a1a151a1c39be37
+  zh: 5fbda89e7b16fea8
+/podman-only-engine-contract-with-hard-gates-under-home:
+  en: 30336990d5ef5f94
+  zh: cb268de02a6c7c4a
+/podman-only-engine-contract-with-hard-gates-under-home/considered-options:
+  en: c5204218b9b29e30
+  zh: 13aa520f0234b952
+/podman-only-engine-contract-with-hard-gates-under-home/consequences:
+  en: 0167c973c94eb8a0
+  zh: 171c0c159c785b6d
