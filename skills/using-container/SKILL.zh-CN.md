@@ -1,6 +1,6 @@
 ---
 name: using-container
-description: 当多 session 的项目操作可能冲突时，在 podman 容器中执行测试、构建等操作——podman 缺失时装入 $HOME，镜像存储位于 $HOME 下。
+description: 当多 session 的测试、构建等项目操作可能冲突时，在 podman 容器中执行它们。
 ---
 
 # using-container
@@ -39,7 +39,7 @@ export PATH="$HOME/.local/podman/usr/local/bin:$PATH"
 
 ### storage.conf 配置正确
 
-确保 `$HOME/.config/containers/storage.conf` 存在，并包含以下内容，否则创建/改写它（`<home>` 换成你的家目录绝对路径）：
+确保 `$HOME/.config/containers/storage.conf` 存在，并包含以下内容，否则创建/改写它（`<home>` 换成你的HOME绝对路径）：
 
 ```toml
 [storage]

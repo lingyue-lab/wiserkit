@@ -1,6 +1,6 @@
 ---
 name: using-container
-description: Run project operations (tests, builds, package changes) inside a podman container when concurrent sessions could conflict — podman installed under $HOME when missing, image storage under $HOME.
+description: Run project operations (tests, builds, and so on) that could conflict across sessions inside a podman container.
 ---
 
 # using-container
@@ -39,7 +39,7 @@ export PATH="$HOME/.local/podman/usr/local/bin:$PATH"
 
 ### storage.conf is correct
 
-Ensure `$HOME/.config/containers/storage.conf` exists with the following content; create or rewrite it otherwise (replace `<home>` with your home directory's absolute path):
+Ensure `$HOME/.config/containers/storage.conf` exists with the following content; create or rewrite it otherwise (replace `<home>` with your HOME absolute path):
 
 ```toml
 [storage]
