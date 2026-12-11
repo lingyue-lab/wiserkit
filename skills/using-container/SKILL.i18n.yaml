@@ -1,0 +1,26 @@
+# Bilingual-pair consistency record for SKILL.md / SKILL.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/using-container/SKILL.md
+/:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/using-container:
+  en: e7c2cac1e374c773
+  zh: fb0b7114d42a1288
+/using-container/when-to-use:
+  en: 4c28ff1081869ed8
+  zh: ec7c5c65810531ed
+/using-container/dependency-checks:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/using-container/dependency-checks/podman-exists:
+  en: 8d2a918fff8dd33f
+  zh: 23499c705c6241d1
+/using-container/dependency-checks/storageconf-is-correct:
+  en: dc5a29fe5fc32604
+  zh: c86873326026d8ae
+/using-container/operations:
+  en: 92a8833fe028c480
+  zh: 4a9fad7f65a4b93c

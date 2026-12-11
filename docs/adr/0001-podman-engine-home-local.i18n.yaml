@@ -1,0 +1,17 @@
+# Bilingual-pair consistency record for 0001-podman-engine-home-local.md / 0001-podman-engine-home-local.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write docs/adr/0001-podman-engine-home-local.md
+/:
+  en: 19630366bdd1aaa8
+  zh: c4710a188bc93757
+/podman-engine-with-home-local-install-and-storage:
+  en: ec98bac255d542e8
+  zh: aa46dc7fc517eb27
+/podman-engine-with-home-local-install-and-storage/considered-options:
+  en: 9c8a9540d828bcb7
+  zh: ca32e58a50290687
+/podman-engine-with-home-local-install-and-storage/consequences:
+  en: efb0ebcf714361a5
+  zh: 1ada171c290381b6
