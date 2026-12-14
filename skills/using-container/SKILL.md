@@ -37,18 +37,28 @@ After installing, add this to `$HOME/.bashrc`:
 export PATH="$HOME/.local/podman/usr/local/bin:$PATH"
 ```
 
-### storage.conf is correct
+## Configuration correct
 
-Ensure `$HOME/.config/containers/storage.conf` exists with the following content; create or rewrite it otherwise (replace `<home>` with your HOME absolute path):
+Ensure `$HOME/.config/containers/storage.conf`, `$HOME/.config/containers/containers.conf`, and `$HOME/.config/containers/policy.json` exist with the contents below; create or rewrite them otherwise (replace `<home>` with your HOME absolute path):
 
-```toml
+```<home>/.config/containers/storage.conf
 [storage]
 driver = "overlay"
-graphroot = "<home>/.graph-root"
-runroot = "/run/containers/storage"
+graphroot = "<home>/.containers/graph-root"
+runroot = "<home>/.containers/run-root"
 ```
 
-When the engine runs as root it ignores the user-level `storage.conf`: prefix every podman command with `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf` so checks and runs share the `$HOME` store.
+```<home>/.config/containers/containers.conf
+[engine]
+conmon_path = ["<home>/.local/podman/usr/local/lib/podman/conmon"]
+helper_binaries_dir = ["<home>/.local/podman/usr/local/lib/podman"]
+```
+
+```<home>/.config/containers/policy.json
+{
+  "default": [{"type": "insecureAcceptAnything"}]
+}
+```
 
 ## Operations
 

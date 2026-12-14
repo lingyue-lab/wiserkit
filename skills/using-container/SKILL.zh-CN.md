@@ -37,18 +37,28 @@ tar -xzf podman-linux-amd64.tar.gz -C $HOME/.local/podman --strip-components=1
 export PATH="$HOME/.local/podman/usr/local/bin:$PATH"
 ```
 
-### storage.conf 配置正确
+## 配置正确
 
-确保 `$HOME/.config/containers/storage.conf` 存在，并包含以下内容，否则创建/改写它（`<home>` 换成你的HOME绝对路径）：
+确保 `$HOME/.config/containers/storage.conf`、`$HOME/.config/containers/containers.conf`、`$HOME/.config/containers/policy.json` 存在，并包含下列内容，否则创建/改写它们（`<home>` 换成你的HOME绝对路径）：
 
-```toml
+```<home>/.config/containers/storage.conf
 [storage]
 driver = "overlay"
-graphroot = "<home>/.graph-root"
-runroot = "/run/containers/storage"
+graphroot = "<home>/.containers/graph-root"
+runroot = "<home>/.containers/run-root"
 ```
 
-引擎以 root 运行时会忽略用户级 `storage.conf`：给每条 podman 命令加前缀 `CONTAINERS_STORAGE_CONF=$HOME/.config/containers/storage.conf`，让检查与运行共用 `$HOME` 下的存储。
+```<home>/.config/containers/containers.conf
+[engine]
+conmon_path = ["<home>/.local/podman/usr/local/lib/podman/conmon"]
+helper_binaries_dir = ["<home>/.local/podman/usr/local/lib/podman"]
+```
+
+```<home>/.config/containers/policy.json
+{
+  "default": [{"type": "insecureAcceptAnything"}]
+}
+```
 
 ## 操作执行
 

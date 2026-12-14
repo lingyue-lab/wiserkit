@@ -18,9 +18,9 @@
 /using-container/dependency-checks/podman-exists:
   en: 8d2a918fff8dd33f
   zh: 23499c705c6241d1
-/using-container/dependency-checks/storageconf-is-correct:
-  en: 0aede9eed465f45d
-  zh: f2e4fce5c95dad5e
+/using-container/configuration-correct:
+  en: 238f1cab16f87fdf
+  zh: 31f8c27f4c29a76b
 /using-container/operations:
   en: 92a8833fe028c480
   zh: 4a9fad7f65a4b93c
