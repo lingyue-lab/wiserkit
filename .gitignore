@@ -2,6 +2,7 @@
 .leap-aide/
 .superpowers/
 .worktrees/
+.scratch/
 
 # Editor / OS
 .claude/
