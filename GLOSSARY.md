@@ -15,7 +15,7 @@ wiserkit is a behavior-shaping skill framework for Hermes. This glossary covers 
 ## Language
 
 **attached-local target**:
-An agentgateway-proxied MCP entry whose name starts with `attached-local`; it exposes the **MCP method**s of one **remote environment**.
+An agentgateway-proxied MCP entry whose name starts with `attached_local`; it exposes the **MCP method**s of one **remote environment**.
 _Avoid_: attached-local (alone, when meaning the entry), mcp target
 
 **attached-locals**:
@@ -25,6 +25,10 @@ _Avoid_: locals, sandboxes
 **remote environment**:
 The machine an **attached-local target** reaches over SSH; the place a task the user names actually runs.
 _Avoid_: host, sandbox (when meaning the machine)
+
+**environment ID**:
+The exact `attached_local_…` string that names a **remote environment**; **MCP method**s are matched by containing it.
+_Avoid_: env id, target name
 
 **MCP method**:
 One callable operation exposed by an **attached-local target**, chosen for a task by its in-session description.

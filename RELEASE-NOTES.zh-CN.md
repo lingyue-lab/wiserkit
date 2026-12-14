@@ -27,8 +27,8 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 的检查点总结现在与 Issue 使用同一种语言：三份总结提示词明确读者是 Issue 提出者，中文 Issue 不会再产出英文总结。
 - `auto-fix-git-issue` 现在除了 GitHub 也支持同步到 Gitea：`scripts/upload_messages` 新增 `--type github|gitea`，分别通过 `gh`（默认）或 `gt` 发布；检查点提示词和消息同步指南说明了何时传 `--type gitea`，密钥阻断也能识别 `gitea_pat_` 令牌。
 - 新增 `using-container` 技能：当多 session 的项目操作（测试、构建、软件包变更）可能冲突时，在 podman 容器中执行它们；podman 缺失时从静态发布包装进 `$HOME/.local`，镜像存储经用户级 `storage.conf` 保持在 `$HOME` 下。ADR 0001 记录为何拒绝 docker、发行版软件包和停下问人类。
-- 新增 `using-attached-locals` 技能：提示词点名 agentgateway 的 `attached-local-*` 远程环境（或报告该环境中的故障）时，按精确名定位匹配的 MCP target，并从会话内工具描述中挑选方法；名字不完整、缺失或多匹配时停下问人类；接入/摘除环境的请求回答为网关侧操作，超出技能范围。
-- 新增根目录 `GLOSSARY.md` 双语词条表，收录领域四词：`attached-local target`、`attached-locals`、`remote environment`、`MCP method`。
+- 新增 `using-attached-locals` 技能：提示词点名 `attached_local_*` 远程环境时，提取环境 ID，精确定位包含它的 MCP 方法（匹配到的 ID 之间不允许包含关系，否则停下问人类），执行契合任务的方法；接入/摘除环境的请求回答为网关侧操作，超出技能范围。
+- 新增根目录 `GLOSSARY.md` 双语词条表，收录领域五词：`attached-local target`、`attached-locals`、`remote environment`、`environment ID`、`MCP method`。
 
 ## v0.1.0 (2026-11-20)
 

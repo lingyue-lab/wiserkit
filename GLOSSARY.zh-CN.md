@@ -15,7 +15,7 @@ wiserkit 是面向 Hermes 的行为塑形技能框架。本术语表收录其技
 ## 语言
 
 **attached-local target**：
-名字以 `attached-local` 开头、经 agentgateway 代理的 MCP 入口；它暴露一个 **remote environment** 的全部 **MCP method**。
+名字以 `attached_local` 开头、经 agentgateway 代理的 MCP 入口；它暴露一个 **remote environment** 的全部 **MCP method**。
 _Avoid_：attached-local（单独使用且意指入口时）、mcp target
 
 **attached-locals**：
@@ -25,6 +25,10 @@ _Avoid_：locals、sandboxes
 **remote environment**：
 **attached-local target** 经 SSH 到达的机器；用户点名的任务实际运行之处。
 _Avoid_：host、sandbox（意指机器时）
+
+**environment ID**：
+命名 **remote environment** 的精确 `attached_local_…` 字符串；**MCP method** 按包含它来匹配。
+_Avoid_：env id、target name
 
 **MCP method**：
 **attached-local target** 暴露的单个可调用操作，按其会话内描述为任务挑选。
