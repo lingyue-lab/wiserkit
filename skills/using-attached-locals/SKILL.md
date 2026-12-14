@@ -17,8 +17,6 @@ Use it only when all three conditions hold:
 2. The task operates on that environment (executing commands, viewing, troubleshooting, and so on).
 3. The environment ID exactly matches a group of MCP methods, and no environment IDs within that group are substrings of one another (`attached_local_a` and `attached_local_ab` share a prefix — a containment relationship — so the environment cannot be matched exactly; do not use this skill, stop and ask the human how to proceed).
 
-The skill uses environments already attached to the session. A request to attach or detach an environment is an agentgateway-side operation: answer that it is outside this skill's capability and belongs on the gateway side.
-
 ## Operate the environment
 
 1. **Extract the environment ID.** Take the exact `attached_local_…` string from the prompt; that string is the environment ID.
