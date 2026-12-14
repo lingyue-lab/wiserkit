@@ -17,8 +17,6 @@ Use it when any one of these holds:
 2. The project's `AGENTS.md` explicitly requires it.
 3. Project operations could potentially conflict: upgrading or removing host package versions (breaking someone else's dependencies), or the same kind of operation already running (interfering with someone else's task).
 
-A quick single-file check with no other session running needs no container — run it on the host directly.
-
 ## Dependency checks
 
 ### podman exists
