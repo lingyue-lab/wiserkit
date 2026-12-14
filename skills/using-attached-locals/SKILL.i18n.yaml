@@ -1,0 +1,17 @@
+# Bilingual-pair consistency record for SKILL.md / SKILL.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/using-attached-locals/SKILL.md
+/:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/using-attached-locals:
+  en: 95a3ba07293b5bc0
+  zh: f9f9c6f637c371e7
+/using-attached-locals/when-to-use:
+  en: 46dc002e9ee8a5ca
+  zh: 41606923c52bb6f5
+/using-attached-locals/steps:
+  en: 40129015b949626a
+  zh: 5da29715d14dcac3

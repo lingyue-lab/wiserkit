@@ -27,6 +27,8 @@ title: wiserkit Release Notes
 - `auto-fix-git-issue` checkpoint summaries now match the Issue's language: the three summary prompts state that the Issue author is the reader, so an English summary under a Chinese Issue is ruled out.
 - `auto-fix-git-issue` now syncs checkpoints and Rulings to Gitea as well as GitHub: `scripts/upload_messages` takes `--type github|gitea` and posts through `gh` (the default) or `gt`; the checkpoint prompts and the message sync guide say when to pass `--type gitea`, and the secret blocker now recognizes `gitea_pat_` tokens.
 - Added the `using-container` skill: run project operations (tests, builds, package changes) inside a podman container when concurrent sessions could conflict; installs podman into `$HOME/.local` from a static release when missing and keeps image storage under `$HOME` via a user `storage.conf`. ADR 0001 records why docker, distro packages, and stopping for the human were rejected.
+- Added the `using-attached-locals` skill: when a prompt names an agentgateway `attached-local-*` remote environment (or reports a fault there), locate the matching MCP target by exact name and pick its method from the in-session tool descriptions; a partial, missing, or multiply-matching name stops and asks the human; attach/detach requests are answered as gateway-side operations, outside the skill.
+- Added the root `GLOSSARY.md` bilingual pair with the domain's four terms: `attached-local target`, `attached-locals`, `remote environment`, and `MCP method`.
 
 ## v0.1.0 (2026-11-20)
 
