@@ -17,8 +17,6 @@ Use it only when all three conditions hold:
 2. The task operates on the environment (running commands, viewing information, and so on).
 3. The environment ID exactly matches a non-empty group of MCP methods containing it.
 
-When any condition fails, stop and ask the human how to proceed.
-
 ## Operate the environment
 
 1. **Extract the environment ID.** Take the exact environment ID from the prompt (starting with `attached_local_` and ending with `_babecafe`).
