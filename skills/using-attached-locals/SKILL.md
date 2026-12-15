@@ -1,24 +1,26 @@
 ---
 name: using-attached-locals
-description: Operate a named remote environment through its MCP methods — when a prompt names an attached_local_* environment, find the methods carrying that environment ID and execute the task there.
+description: Operate named remote environments through their MCP methods — when a prompt names attached_local_* environments, find the methods carrying those environment IDs and execute the task there.
 ---
 
 # using-attached-locals
 
 [中文](SKILL.zh-CN.md)
 
-When a prompt points to a remote environment whose name starts with `attached_local_`, query the MCP methods that exactly contain that environment ID; those methods operate the remote environment directly.
+When the prompt points at remote environments and provides their environment IDs, to operate them remotely first query the MCP methods that contain those environment IDs.
 
 ## When to use
 
 Use it only when all three conditions hold:
 
-1. The prompt names an `attached_local_*` environment, and `attached_local_*` is the environment ID.
-2. The task operates on that environment (executing commands, viewing, troubleshooting, and so on).
-3. The environment ID exactly matches a group of MCP methods, and no environment IDs within that group are substrings of one another (`attached_local_a` and `attached_local_ab` share a prefix — a containment relationship — so the environment cannot be matched exactly; do not use this skill, stop and ask the human how to proceed).
+1. The prompt names one or more `attached_local_*` environments; the environment name is the ID, starting with `attached_local_` and ending with `_babecafe`; a name that fails this format is an illegal ID and the skill does not apply.
+2. The task operates on the environment (running commands, viewing information, and so on).
+3. The environment ID exactly matches a non-empty group of MCP methods containing it.
+
+When any condition fails, stop and ask the human how to proceed.
 
 ## Operate the environment
 
-1. **Extract the environment ID.** Take the exact `attached_local_…` string from the prompt; that string is the environment ID.
+1. **Extract the environment ID.** Take the exact environment ID from the prompt (starting with `attached_local_` and ending with `_babecafe`).
 2. **Locate the MCP methods.** Scan the session's available MCP tool methods for the environment ID; those methods operate the environment.
 3. **Execute an MCP method.** Run the method that fits the task's need to operate the environment.

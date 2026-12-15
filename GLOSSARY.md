@@ -27,7 +27,7 @@ The machine an **attached-local target** reaches over SSH; the place a task the 
 _Avoid_: host, sandbox (when meaning the machine)
 
 **environment ID**:
-The exact `attached_local_…` string that names a **remote environment**; **MCP method**s are matched by containing it.
+A **remote environment**'s name: starting with `attached_local_` and ending with `_babecafe`; **MCP method**s are matched by containing it.
 _Avoid_: env id, target name
 
 **MCP method**:

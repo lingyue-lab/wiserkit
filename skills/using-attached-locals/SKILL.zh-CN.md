@@ -1,24 +1,26 @@
 ---
 name: using-attached-locals
-description: 通过 MCP 方法操作指定的远程环境——提示词点名 attached_local_* 环境时，找到携带该环境 ID 的方法并在其中执行任务。
+description: 通过 MCP 方法操作指定的远程环境——提示词点名 attached_local_* 环境时，找到携带这些环境 ID 的方法并在其中执行任务。
 ---
 
 # using-attached-locals
 
 [English](SKILL.md)
 
-当提示词指向一个以 `attached_local_` 开头的远程环境时，在 MCP 方法中查询精确包含该环境 ID 的方法，这些方法可以直接操作远程环境。
+当提示词指向远程环境且提供了环境 ID 时，如果想远程操作它们，先在 MCP 方法中查询包含该环境 ID 的方法。
 
 ## 何时使用
 
 下列条件都满足时使用：
 
-1. 提示词点名了 `attached_local_*` 环境，`attached_local_*` 对应环境 ID。
-2. 需要操作（执行命令、查看、排查问题等）该环境。
-3. 能够基于环境 ID 精确匹配出 MCP 中的一组方法，且该组方法名中的所有环境 ID 之间不存在包含关系（`attached_local_a`、`attached_local_ab` 两个环境 ID 有共同前缀，存在包含关系，无法精确匹配环境，不使用本技能；停下问人类如何继续）。
+1. 提示词点名了一个或多个 `attached_local_*` 环境，环境名即 ID，以 `attached_local_` 开始，以 `_babecafe` 结尾，不符合要求为非法 ID，不使用本技能。
+2. 需要操作（运行命令、查看信息等）环境。
+3. 能够基于环境 ID 精确匹配出 MCP 中包含该 ID 的方法（不为空）。
+
+任一条件不满足时，停下问人类如何继续。
 
 ## 操作环境
 
-1. **提取环境 ID。** 从提示词中取出精确的 `attached_local_…` 字符串，该字符串就是环境 ID。
+1. **提取环境 ID。** 从提示词中取出精确的环境 ID（以 `attached_local_` 开始，以 `_babecafe` 结尾）。
 2. **定位 MCP 方法。** 用环境 ID 扫描会话中可用的 MCP 工具方法，这些工具方法可用于操作环境。
 3. **执行 MCP 方法。** 根据需求执行合适的 MCP 方法以操作环境。

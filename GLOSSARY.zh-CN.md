@@ -27,7 +27,7 @@ _Avoid_：locals、sandboxes
 _Avoid_：host、sandbox（意指机器时）
 
 **environment ID**：
-命名 **remote environment** 的精确 `attached_local_…` 字符串；**MCP method** 按包含它来匹配。
+**remote environment** 的名字：以 `attached_local_` 开始、以 `_babecafe` 结尾；**MCP method** 按包含它来匹配。
 _Avoid_：env id、target name
 
 **MCP method**：
