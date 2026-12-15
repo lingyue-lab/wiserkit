@@ -15,11 +15,11 @@ description: 通过 MCP 方法操作指定的远程环境——提示词点名 a
 
 1. 提示词点名了一个或多个 `attached_local_*` 环境（`attached_local_*` 即 `connection-id`，id 都以 `attached_local_` 开始，以 `_babecafe` 结尾，不符合要求为非法 id，不使用本技能）。
 2. 需要操作（运行命令、查看信息等）环境。
-3. 能够基于 `connection-id` 精确匹配出 MCP 中包含该 id 的方法（不为空），且 MCP 方法可正常工作。
+3. 当前 MCP 能够基于 `connection-id` 精确匹配出包含该 id 的一组方法（不为空），且方法可正常工作。
 
 ## 操作环境
 
-1. **提取 `connection-id`。** 从提示词中取出精确的 `connection-id`（以 `attached_local_` 开始，以 `_babecafe` 结尾）。
+1. **提取环境对应的 `connection-id`。** 从提示词中取出精确的 `connection-id`（以 `attached_local_` 开始，以 `_babecafe` 结尾）。
 2. **定位 MCP 方法。** 用 `connection-id` 扫描会话中可用的 MCP 工具方法，这些工具方法可用于操作环境。
 3. **执行 MCP 方法。** 按需执行合适的 MCP 方法以操作环境。
 4. **处理连接中断。** `connection-id` 对应的 MCP 方法可能失效。遇到这种情况，意味着环境的连接中断，无法使用本技能中的 MCP 方法操作环境，用别的方式继续任务；如无法继续，向人类报告。
