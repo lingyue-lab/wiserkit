@@ -26,9 +26,9 @@ _Avoid_: locals, sandboxes
 The machine an **attached-local target** reaches over SSH; the place a task the user names actually runs.
 _Avoid_: host, sandbox (when meaning the machine)
 
-**environment ID**:
-A **remote environment**'s name: starting with `attached_local_` and ending with `_babecafe`; **MCP method**s are matched by containing it.
-_Avoid_: env id, target name
+**connection-id**:
+The identifier of an **attached-local target**: starting with `attached_local_` and ending with `_babecafe`; **MCP method**s are matched by containing it. Several **connection-id**s can reach the same **remote environment**, and after an interruption a new **connection-id** operates the original environment.
+_Avoid_: environment ID, env id, target name
 
 **MCP method**:
 One callable operation exposed by an **attached-local target**, chosen for a task by its in-session description.
