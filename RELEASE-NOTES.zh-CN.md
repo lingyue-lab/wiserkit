@@ -27,9 +27,10 @@ title: wiserkit 发布说明
 - `auto-fix-git-issue` 的检查点总结现在与 Issue 使用同一种语言：三份总结提示词明确读者是 Issue 提出者，中文 Issue 不会再产出英文总结。
 - `auto-fix-git-issue` 现在除了 GitHub 也支持同步到 Gitea：`scripts/upload_messages` 新增 `--type github|gitea`，分别通过 `gh`（默认）或 `gt` 发布；检查点提示词和消息同步指南说明了何时传 `--type gitea`，密钥阻断也能识别 `gitea_pat_` 令牌。
 - 新增 `using-container` 技能：当多 session 的项目操作（测试、构建、软件包变更）可能冲突时，在 podman 容器中执行它们；podman 缺失时从静态发布包装进 `$HOME/.local`，镜像存储经用户级 `storage.conf` 保持在 `$HOME` 下。ADR 0001 记录为何拒绝 docker、发行版软件包和停下问人类。
-- 新增 `using-attached-locals` 技能：提示词点名一个或多个 `attached_local_*` 远程环境（环境名即 ID，以 `attached_local_` 开始、以 `_babecafe` 结尾，其他格式为非法 ID）时，按 ID 精确匹配出包含它的非空 MCP 方法组，执行契合任务的方法。
-- `using-attached-locals` 技能现处理连接中断：attached-local 环境的连接被中断、MCP 方法失败时，用别的方式继续任务；如无法继续，向人类报告。
-- 新增根目录 `GLOSSARY.md` 双语词条表，收录领域五词：`attached-local target`、`attached-locals`、`remote environment`、`environment ID`、`MCP method`。
+- 新增 `using-attached-locals` 技能：提示词点名一个或多个 `attached_local_*` 远程环境（`attached_local_*` 即 `connection-id`，以 `attached_local_` 开始、以 `_babecafe` 结尾，其他格式为非法 id）时，按 `connection-id` 精确匹配出包含它的非空 MCP 方法组，执行契合任务的方法。
+- `using-attached-locals` 技能现把 `attached_local_*` 名称视为 `connection-id` 而非环境的名字：多个 `connection-id` 可到达同一环境，重连会得到新的 `connection-id`。
+- `using-attached-locals` 技能现处理连接中断：`connection-id` 对应的 MCP 方法失效即连接中断，用别的方式继续任务；如无法继续，向人类报告。
+- 新增根目录 `GLOSSARY.md` 双语词条表，收录领域五词：`attached-local target`、`attached-locals`、`remote environment`、`connection-id`、`MCP method`。
 
 ## v0.1.0 (2026-11-20)
 

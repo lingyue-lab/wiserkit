@@ -26,9 +26,9 @@ _Avoid_：locals、sandboxes
 **attached-local target** 经 SSH 到达的机器；用户点名的任务实际运行之处。
 _Avoid_：host、sandbox（意指机器时）
 
-**environment ID**：
-**remote environment** 的名字：以 `attached_local_` 开始、以 `_babecafe` 结尾；**MCP method** 按包含它来匹配。
-_Avoid_：env id、target name
+**connection-id**：
+**attached-local target** 的标识：以 `attached_local_` 开始、以 `_babecafe` 结尾；**MCP method** 按包含它来匹配。多个 **connection-id** 可到达同一个 **remote environment**，连接中断后新的 **connection-id** 可操作原环境。
+_Avoid_：environment ID、env id、target name
 
 **MCP method**：
 **attached-local target** 暴露的单个可调用操作，按其会话内描述为任务挑选。
