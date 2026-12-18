@@ -31,7 +31,7 @@ title: wiserkit 发布说明
 - `using-attached-locals` 技能现把 `attached_local_*` 名称视为 `connection-id` 而非环境的名字：多个 `connection-id` 可到达同一环境，重连会得到新的 `connection-id`。
 - `using-attached-locals` 技能现处理连接中断：`connection-id` 对应的 MCP 方法失效即连接中断，用别的方式继续任务；如无法继续，向人类报告。
 - 新增根目录 `GLOSSARY.md` 双语词条表，收录领域五词：`attached-local target`、`attached-locals`、`remote environment`、`connection-id`、`MCP method`。
-- 新增 `using-browser-desktop` 技能：所有浏览器任务（访问网址、打开页面、点击、填写表单、登录、读取渲染页面）都通过共享浏览器桌面的进程内接收员驱动唯一那份 Chrome（优先 `browser_exec` 工具），让用户在 browser-desktop 面板实时观看；绝不自己启动 Chrome 或改写自己的 Selenium/Playwright 自动化，桌面离线时由 `browser_exec` 回退本地浏览器，不自行拉起桌面。
+- 新增 `using-browser-desktop` 技能：所有浏览器任务（访问网址、打开页面、点击、填写表单、登录、读取渲染页面）都通过共享浏览器桌面的进程内接收员驱动唯一那份 Chrome（优先 `browser_exec` 工具），让用户在 browser-desktop 面板实时观看；绝不自己启动 Chrome 或改写自己的 Selenium/Playwright 自动化。
 
 ## v0.1.0 (2026-11-20)
 
