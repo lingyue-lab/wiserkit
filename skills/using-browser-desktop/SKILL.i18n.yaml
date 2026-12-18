@@ -1,0 +1,20 @@
+# Bilingual-pair consistency record for SKILL.md / SKILL.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/using-browser-desktop/SKILL.md
+/:
+  en: fb59a7ff86238ade
+  zh: bc283b0172f74856
+/using-browser-desktop-skill:
+  en: a72f85b1f9ff877a
+  zh: 42e395721395f8c9
+/using-browser-desktop-skill/when-to-use:
+  en: 15a85cb41805e893
+  zh: bc5d2ab3fe40afde
+/using-browser-desktop-skill/how-to-run:
+  en: 94fa9ac6795ab736
+  zh: 08c6cc586011ac04
+/using-browser-desktop-skill/pitfalls:
+  en: 243811ebeef56700
+  zh: 8349df593abc665c

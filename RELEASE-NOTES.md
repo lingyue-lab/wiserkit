@@ -31,6 +31,7 @@ title: wiserkit Release Notes
 - The `using-attached-locals` skill now treats the `attached_local_*` name as a `connection-id` rather than the environment's name: several `connection-id`s reach the same environment, and a reconnect gets a new one.
 - The `using-attached-locals` skill now handles connection interruptions: when a `connection-id`'s MCP methods stop working the connection is interrupted, so continue the task by other means, and report to the human if it cannot continue.
 - Added the root `GLOSSARY.md` bilingual pair with the domain's five terms: `attached-local target`, `attached-locals`, `remote environment`, `connection-id`, and `MCP method`.
+- Added the `using-browser-desktop` skill: run every browser task (visiting URLs, opening pages, clicking, filling forms, logging in, reading rendered pages) by driving the one shared browser desktop's Chrome through its in-process receptionist (prefer the `browser_exec` tool), so the user watches live in the browser-desktop panel; never launch a Chrome yourself or substitute your own Selenium/Playwright automation.
 
 ## v0.1.0 (2026-11-20)
 
