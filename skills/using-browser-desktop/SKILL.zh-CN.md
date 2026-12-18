@@ -33,8 +33,8 @@ metadata:
 
 你可以通过下列任一方式使用浏览器桌面：
 
-- 使用 `browser_exec` 工具：它自动获取你当前的 `session_id`，并启动/复用一个独立的 harness_daemon 进程作为 Client 建立和 receptionist 之间的 CDP 连接。工具执行会使用该连接发送/接收 CDP 消息。
-- 自己写脚本：脚本作为 Client 需要自己建立和 receptionist 之间的 CDP 连接。先获取当前 `session_id`（session_id 是 `HERMES_SESSION_KEY` 环境变量内容的最后一段，shell 下可通过 `SID="${HERMES_SESSION_KEY##*:}"` 获取），接着请求 `webSocketDebuggerUrl`（请求路径为 `/json/version?sid=<session_id>`），最后建立 Client 和 `webSocketDebuggerUrl` 之间的连接。脚本通过在该连接上发送/接收 CDP 消息来完成浏览器任务。
+- 使用 `browser_exec` 工具：它自动获取你当前的 `session_id`，并启动/复用一个独立的 harness_daemon 进程作为 Client 建立 CDP 连接（Client <-> receptionist）。工具执行会使用该连接发送/接收 CDP 消息。
+- 自己写脚本：脚本作为 Client 需要建立 CDP 连接（Client <-> receptionist）。先获取当前 `session_id`（session_id 是 `HERMES_SESSION_KEY` 环境变量内容的最后一段，shell 下可通过 `SID="${HERMES_SESSION_KEY##*:}"` 获取），接着请求 `webSocketDebuggerUrl`（请求路径为 `/json/version?sid=<session_id>`），最后建立 Client 和 `webSocketDebuggerUrl` 之间的连接。脚本通过在该连接上发送/接收 CDP 消息来完成浏览器任务。
 
 > receptionist `cdp_url` 中的 `base_url` 为 `http://127.0.0.1:6900`，是固定值。
 > **不得使用 `agent-browser` 工具**，宿主未安装 node/npx，调用 `agent-browser` 会失败。

@@ -33,8 +33,8 @@ Use this skill only when both conditions hold:
 
 Use the browser desktop in either of these ways:
 
-- The `browser_exec` tool: it picks up your current `session_id` automatically and starts or reuses a dedicated harness_daemon process as the Client that establishes the CDP connection to the receptionist; the tool sends and receives CDP messages over that connection.
-- Your own script: as the Client, the script must establish its own CDP connection to the receptionist. First get the current `session_id` (the last segment of the `HERMES_SESSION_KEY` environment variable; in shell: `SID="${HERMES_SESSION_KEY##*:}"`), then request the `webSocketDebuggerUrl` (request path `/json/version?sid=<session_id>`), then open the connection between the Client and that `webSocketDebuggerUrl`. The script completes browser tasks by sending and receiving CDP messages over this connection.
+- The `browser_exec` tool: it picks up your current `session_id` automatically and starts or reuses a dedicated harness_daemon process as the Client to establish the CDP connection (Client <-> receptionist); the tool sends and receives CDP messages over that connection.
+- Your own script: as the Client, the script must establish the CDP connection (Client <-> receptionist). First get the current `session_id` (the last segment of the `HERMES_SESSION_KEY` environment variable; in shell: `SID="${HERMES_SESSION_KEY##*:}"`), then request the `webSocketDebuggerUrl` (request path `/json/version?sid=<session_id>`), then open the connection between the Client and that `webSocketDebuggerUrl`. The script completes browser tasks by sending and receiving CDP messages over this connection.
 
 > The `base_url` in the receptionist's `cdp_url` is the fixed value `http://127.0.0.1:6900`.
 > **Never use the `agent-browser` tool** — the host has no node/npx installed, so invoking `agent-browser` fails.
