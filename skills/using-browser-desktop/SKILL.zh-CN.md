@@ -1,6 +1,6 @@
 ---
 name: using-browser-desktop
-description: 所有浏览器相关任务（访问网址、打开页面、点击元素、登录网站等）必须通过浏览器桌面。
+description: 所有浏览器相关操作（访问网址、打开页面、点击元素、登录网站等）必须通过共享的浏览器桌面。
 version: 2.0.0
 author: LeapAide
 license: MIT
@@ -20,7 +20,7 @@ metadata:
 
 宿主运行了**全局唯一的**共享可视化浏览器桌面（Xvfb + x11vnc + 一个共享登录态 Profile 的 Chrome）——所有会话可以同时使用它来完成浏览器相关的任务，从而让用户可以通过可视化桌面实时监控浏览器操作过程。
 
-该浏览器桌面中的 Chrome 浏览器通过宿主后端进程内的**接收员（receptionist）**暴露出 `cdp_url`（基于 `base_url` 派生的 url + `webSocketDebuggerUrl`），宿主后端进程通过父子进程控制管道启动 Chrome，确保 Chrome 内置的原生 `cdp_url` 无法被外部直接访问。后端 receptionist 处理 CDP 消息时保证了 session 之间的隔离性——每个 CDP 连接（Client 和 `webSocketDebuggerUrl` 之间的连接）必须归属于某个 session，连接上创建的页面只归该 session 专属，只有该 session 能看到和操作它，对其它 session 不可见；CDP 连接断开时 receptionist 自动关闭页面；Client 无法创建浏览器级别的 CDP 连接。
+该浏览器桌面中的 Chrome 浏览器通过宿主后端进程内的**接收员（receptionist）**暴露出 `cdp_url`（基于 `base_url` 派生的 url + `webSocketDebuggerUrl`），宿主后端进程通过父子进程控制管道启动 Chrome，确保 Chrome 内置的原生 `cdp_url` 无法被外部直接访问。后端 receptionist 处理 CDP 消息时保证了 session 之间的隔离性——每个 CDP 连接（Client 和 `webSocketDebuggerUrl` 之间的连接）必须归属于某个 session，连接上创建的页面只归该 session 专属，只有该 session 能看到和操作它们，对其它 session 不可见；CDP 连接断开时 receptionist 自动关闭页面；Client 无法创建浏览器级别的 CDP 连接。
 
 ## 使用时机
 
@@ -34,7 +34,7 @@ metadata:
 你可以通过下列任一方式使用浏览器桌面：
 
 - 使用 `browser_exec` 工具：它自动获取你当前的 `session_id`，并启动/复用一个独立的 harness_daemon 进程作为 Client 建立和 receptionist 之间的 CDP 连接。工具执行会使用该连接发送/接收 CDP 消息。
-- 自己写脚本：脚本作为 Client 需要自己建立和 receptionist 之间的 CDP 连接。先获取当前 `session_id`（session_id 是 `HERMES_SESSION_KEY` 环境变量内容的最后一段，shell 下可通过 `SID="${HERMES_SESSION_KEY##*:}"` 获取），接着请求 `webSocketDebuggerUrl`（请求路径为 `/json/version?sid=<session_id>`），最后建立和 `webSocketDebuggerUrl` 之间的连接。脚本通过在该连接上发送/接收 CDP 消息来完成浏览器任务。
+- 自己写脚本：脚本作为 Client 需要自己建立和 receptionist 之间的 CDP 连接。先获取当前 `session_id`（session_id 是 `HERMES_SESSION_KEY` 环境变量内容的最后一段，shell 下可通过 `SID="${HERMES_SESSION_KEY##*:}"` 获取），接着请求 `webSocketDebuggerUrl`（请求路径为 `/json/version?sid=<session_id>`），最后建立 Client 和 `webSocketDebuggerUrl` 之间的连接。脚本通过在该连接上发送/接收 CDP 消息来完成浏览器任务。
 
 > receptionist `cdp_url` 中的 `base_url` 为 `http://127.0.0.1:6900`，是固定值。
 > **不得使用 `agent-browser` 工具**，宿主未安装 node/npx，调用 `agent-browser` 会失败。
@@ -44,6 +44,6 @@ metadata:
 
 ## 常见陷阱
 
-- **自己启动 Chrome 完成浏览器任务**：Chrome 的控制通道属于接收员，你拉起的 Chrome 对用户不可见，无法实现浏览器任务执行可视化监控的目的。
-- **自己写不依赖 CDP 的脚本来完成浏览器任务**：Selenium/Playwright/pyautogui 脚本不使用 CDP，会绕过用户可见的共享 Chrome。
-- **关闭或遮挡桌面**：桌面是用户观察所有会话浏览器任务的窗口，不要碰它。
+- **自己启动 Chrome 执行浏览器操作**：Chrome 的控制通道属于接收员，你拉起的 Chrome 对用户不可见，无法实现浏览器操作可视化监控的目的。
+- **自己写不依赖 CDP 的脚本执行浏览器操作**：Selenium/Playwright/pyautogui 脚本不使用 CDP，会绕过用户可见的共享 Chrome。
+- **关闭或遮挡桌面**：桌面是用户观察所有会话浏览器操作的窗口，不要碰它。
