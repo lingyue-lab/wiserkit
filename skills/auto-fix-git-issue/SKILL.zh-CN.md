@@ -13,7 +13,7 @@ description: 从一个 Issue（GitHub/Gitea URL、Issue 文本或其他 Issue �
 - `superpowers:subagent-driven-development` 主体自身产生交互：不裁决代答，直接问人类；回答后继续 SDD。
 - finishing 的 base branch 无法推导：直接问人类要 base branch，拿到后继续 finishing。
 
-supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能通过 `delegate_task` 让 child 来执行：
+supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能交给委派的子代理执行（见 [宿主适配器映射](./references/harness-adapters.zh-CN.md)）：
 
 - 相同的动作重复多次以确认条件达成：比如重复 `poll` 某个进程状态、重复 `cat` 某个文件等。child 重复这些动作时，必须在动作之间插入 `sleep N` 来控制间隔。
 - 单次包含 `sleep N` 动作：比如 `cd ... && sleep N ...`、`sleep N ...` 等。这类动作的预期时间明确，且耗时较长，只能由 child 来执行。
@@ -22,7 +22,7 @@ supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的�
 
 **强制 worktree：** readiness 通过后、brainstorming 之前，必须用 `superpowers:using-git-worktrees` 创建并进入独立 worktree；本技能已预授权，不再询问人类。spec、plan 和 SDD 都在其中运行，主 checkout 的工作树不被修改。创建失败则停下问人类。创建前先读 [隔离 worktree 指南](./references/isolated-worktree.zh-CN.md)。
 
-**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md)，`role` / `goal` / `context`、report handoff 与 Resume 协议以指南为准。
+**spec/plan subagent 委派：** 将 `superpowers:brainstorming`、`superpowers:writing-plans` 委派给 subagent；委派前先读 [委派指南](./references/subagent-dispatch.zh-CN.md) 和 [宿主适配器映射](./references/harness-adapters.zh-CN.md)。
 
 **消息同步：** 关键节点消息（检查点总结 + Ruling）通过 `scripts/upload_messages` 上传（`gh`/`gt`）。同步前先读 [消息同步指南](./references/messages-sync.zh-CN.md)。
 
@@ -47,15 +47,11 @@ digraph when_to_use {
 
 ### superpowers plugin 可用?
 
-```bash
-hermes plugins show superpowers
-```
+按 [宿主适配器映射](./references/harness-adapters.zh-CN.md) 检查。
 
 ### 安装 superpowers plugin
 
-```bash
-hermes plugins install obra/superpowers --enable
-```
+按 [宿主适配器映射](./references/harness-adapters.zh-CN.md) 安装或启用，然后重新检查。
 
 ### Issue 是否完备？
 

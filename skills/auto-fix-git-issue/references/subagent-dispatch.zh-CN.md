@@ -167,7 +167,7 @@ The supervisor may read this.
 
 ## History Summary
 
-<!-- Only narrative not covered above; the full history lives in the host session database (the Hermes profile's state.db), not here. -->
+<!-- Only narrative not covered above; the full history lives in the host session database or transcript, not here. -->
 
 <!-- Writing guide: follow each section's comment; delete all HTML comments when writing the final handoff. -->
 ```
@@ -183,7 +183,7 @@ YAML front matter 字段说明：
 
 ## Dispatch
 
-所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。
+所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。关于如何把下面的 `role` / `goal` / `context` 模板映射到当前宿主的委派工具（例如 Hermes 的 `delegate_task` 或 Antigravity 的 `invoke_subagent`），见 [宿主适配器映射](./harness-adapters.zh-CN.md)。
 
 ### Initial Dispatch
 
@@ -204,7 +204,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -264,7 +264,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -335,7 +335,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -374,6 +374,6 @@ context: |
 - `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `gate_answered` 自包含 Issue / spec / plan：child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息。
-- `live_transcript`：dispatch 或旧 child 返回的 live transcript 路径，对应 `gate_answered`；它是截断/脱敏的操作日志（`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，7 天保留），**不是 `state.db` 的完整对话**。它会在 Resume 时传给 child；supervisor 不得在 child 结果返回之前提前查看（即使 dispatch 结果里返回了该路径），child 结果返回后可以读取用于调试。supervisor 拿不到时传 `null`。
+- `live_transcript`：dispatch 或旧 child 返回的可选 live transcript 路径，对应 `gate_answered`（例如在 Hermes 上它是 `<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，为截断/脱敏的操作日志，7 天保留，**不是宿主会话数据库中的完整对话**）。在不暴露 dispatch live transcript 的宿主（如 Antigravity）上传 `null`。存在时会在 Resume 时传给 child；supervisor 不得在 child 结果返回之前提前查看，child 结果返回后可以读取用于调试。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。
 - `message_template`：新 child 写回复前先读该模板，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。

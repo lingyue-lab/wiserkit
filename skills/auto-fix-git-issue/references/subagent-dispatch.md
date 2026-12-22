@@ -167,7 +167,7 @@ The supervisor may read this.
 
 ## History Summary
 
-<!-- Only narrative not covered above; the full history lives in the host session database (the Hermes profile's state.db), not here. -->
+<!-- Only narrative not covered above; the full history lives in the host session database or transcript, not here. -->
 
 <!-- Writing guide: follow each section's comment; delete all HTML comments when writing the final handoff. -->
 ```
@@ -183,7 +183,7 @@ YAML front matter fields:
 
 ## Dispatch
 
-All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths.
+All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths. For how to map these `role` / `goal` / `context` templates to your host's dispatch tool (for example, `delegate_task` on Hermes or `invoke_subagent` on Antigravity), see the [harness adapter guide](./harness-adapters.md).
 
 ### Initial Dispatch
 
@@ -204,7 +204,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -264,7 +264,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -335,7 +335,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use clarify / send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -374,6 +374,6 @@ Key context fields:
 - `gate_answered` / `gate_out`: `gate_answered` is the handled old gate this resume answers; `gate_out` is the pre-set new handoff path where the new child writes when a new interaction gate arises. They are independent; never overwrite each other.
 - `answer`: the supervisor's answer to `gate_answered`, or the forwarded human answer; the child resumes from it. Must not be empty.
 - `gate_answered` is self-contained for Issue / spec / plan: the child gets `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts` from it.
-- `live_transcript`: the live transcript path returned by the dispatch or the old child, corresponding to `gate_answered`; it is a truncated/redacted operational log (`<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, retained 7 days), **not the full conversation in `state.db`**. It is passed to the Resume child; the supervisor must not read it before the child's result arrives (even though the dispatch result returns the path), and may read it for debugging after the child's result has been delivered. Pass `null` when the supervisor does not have it.
+- `live_transcript`: optional live transcript path returned by the dispatch or the old child, corresponding to `gate_answered` (for example, on Hermes this is `<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, a truncated/redacted operational log retained 7 days, **not the full conversation in the host session database**). On hosts that do not expose a dispatch live transcript (such as Antigravity), pass `null`. When present, it is passed to the Resume child; the supervisor must not read it before the child's result arrives, and may read it for debugging after the child's result has been delivered.
 - `handoff_template`: the new child's `gate_out` handoff must follow this template.
 - `message_template`: the new child reads this template before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
