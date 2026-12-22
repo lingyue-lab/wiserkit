@@ -13,7 +13,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 - `superpowers:subagent-driven-development`'s body produces an interaction: do not adjudicate; ask the human, then continue SDD.
 - A finishing base branch cannot be derived: ask the human for the base branch, then continue finishing.
 
-Supervisor must not run long-blocking tasks; only a delegated subagent may run them, so results arrive promptly (see [harness adapters](./references/harness-adapters.md)):
+Supervisor must not run long-blocking tasks; only a delegated subagent may run them, so results arrive promptly:
 
 - Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
 - An action containing `sleep N` (e.g. `cd ... && sleep N ...`, `sleep N ...`) with a known, long duration.
@@ -51,7 +51,7 @@ Check via [harness adapters](./references/harness-adapters.md).
 
 ### Install superpowers plugin
 
-Follow [harness adapters](./references/harness-adapters.md), then recheck.
+Install/enable per the guide above, then recheck.
 
 ### Is the Issue complete?
 

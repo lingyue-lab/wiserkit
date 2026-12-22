@@ -13,7 +13,7 @@ description: 从一个 Issue（GitHub/Gitea URL、Issue 文本或其他 Issue �
 - `superpowers:subagent-driven-development` 主体自身产生交互：不裁决代答，直接问人类；回答后继续 SDD。
 - finishing 的 base branch 无法推导：直接问人类要 base branch，拿到后继续 finishing。
 
-supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能交给委派的子代理执行（见 [宿主适配器映射](./references/harness-adapters.zh-CN.md)）：
+supervisor 不得执行下列长时间阻塞任务，以保证 child 结果的及时投递。下列任务只能交给委派的子代理执行：
 
 - 相同的动作重复多次以确认条件达成：比如重复 `poll` 某个进程状态、重复 `cat` 某个文件等。child 重复这些动作时，必须在动作之间插入 `sleep N` 来控制间隔。
 - 单次包含 `sleep N` 动作：比如 `cd ... && sleep N ...`、`sleep N ...` 等。这类动作的预期时间明确，且耗时较长，只能由 child 来执行。
@@ -51,7 +51,7 @@ digraph when_to_use {
 
 ### 安装 superpowers plugin
 
-按 [宿主适配器映射](./references/harness-adapters.zh-CN.md) 安装或启用，然后重新检查。
+按上述指南安装或启用，完成后重新检查。
 
 ### Issue 是否完备？
 

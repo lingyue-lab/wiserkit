@@ -167,8 +167,9 @@ def _scan_json_string(text, start):
 
 
 def _find_json_top_level_version_spans(text):
-    """Find ``(inner_start, inner_end)`` spans for top-level ``"version"`` strings."""
+    """Return ``(spans, key_count)`` for top-level ``"version"`` keys."""
     spans = []
+    key_count = 0
     stack = []
     expecting_key = False
     index = 0
@@ -219,16 +220,18 @@ def _find_json_top_level_version_spans(text):
                     index += 1
                     while index < length and text[index] in " \t\r\n":
                         index += 1
-                    if decoded == "version" and index < length and text[index] == '"':
-                        _val, val_start, val_end, val_next = _scan_json_string(
-                            text, index
-                        )
-                        spans.append((val_start, val_end))
-                        index = val_next
+                    if decoded == "version":
+                        key_count += 1
+                        if index < length and text[index] == '"':
+                            _val, val_start, val_end, val_next = _scan_json_string(
+                                text, index
+                            )
+                            spans.append((val_start, val_end))
+                            index = val_next
             continue
         index += 1
 
-    return spans
+    return spans, key_count
 
 
 def parse_json_target(path, field):
@@ -259,7 +262,11 @@ def parse_json_target(path, field):
             'quote it (for example "version": "1.0.0")'
         )
 
-    spans = _find_json_top_level_version_spans(text)
+    spans, key_count = _find_json_top_level_version_spans(text)
+    if key_count != 1:
+        fail(
+            f"{path} has {key_count} top-level '{field}' keys; expected one"
+        )
     if len(spans) != 1:
         fail(
             f"{path} has {len(spans)} top-level '{field}' string entries; "

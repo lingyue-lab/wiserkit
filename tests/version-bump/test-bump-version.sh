@@ -350,6 +350,40 @@ JSON
 run_bump "$repo_json_nested_only" --check
 assert_equals "$STATUS" "1" "JSON nested-only version exits 1"
 
+# --- JSON duplicate top-level version rejected ----------------------------
+repo_json_dup_nonstring="$TEST_ROOT/json-dup-nonstring"
+make_json_repo "$repo_json_dup_nonstring"
+cat >"$repo_json_dup_nonstring/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "version": 123,
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_nonstring" --check
+assert_equals "$STATUS" "1" "JSON duplicate non-string+string version exits 1"
+
+repo_json_dup_unicode="$TEST_ROOT/json-dup-unicode"
+make_json_repo "$repo_json_dup_unicode"
+cat >"$repo_json_dup_unicode/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "\u0076ersion": null,
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_unicode" --check
+assert_equals "$STATUS" "1" "JSON duplicate unicode-escaped+string version exits 1"
+
+repo_json_dup_str="$TEST_ROOT/json-dup-str"
+make_json_repo "$repo_json_dup_str"
+cat >"$repo_json_dup_str/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "version": "1.2.3",
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_str" --check
+assert_equals "$STATUS" "1" "JSON duplicate string+string version exits 1"
+
 # --- JSON non-string version rejected and unchanged -----------------------
 repo_json_nonstring="$TEST_ROOT/json-nonstring"
 make_json_repo "$repo_json_nonstring"
