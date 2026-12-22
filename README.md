@@ -10,7 +10,7 @@ title: wiserkit
 
 # wiserkit
 
-Skill framework currently integrated with Hermes. It **uses [superpowers] by name without modifying it**; superpowers files are never copied, read by path, or edited.
+Skill framework integrated with Hermes Agent and Google Antigravity. It **uses [superpowers] by name without modifying it**; superpowers files are never copied, read by path, or edited.
 
 The first bundled skill is `auto-fix-git-issue`.
 
@@ -71,16 +71,17 @@ hermes plugins doctor . --ci
 
 ```text
 wiserkit/
+├── .antigravity-plugin/     # Antigravity native plugin manifest
 ├── .hermes-plugin/          # Hermes manifest + register(ctx)
 ├── .github/                 # PR / issue templates
-├── docs/                    # testing and Hermes plugin guides
+├── docs/                    # testing, Hermes, and Antigravity plugin guides
 ├── scripts/                 # shell lint + version bump
 ├── skills/
 │   └── auto-fix-git-issue/  # SKILL.md, prompts, references, upload_messages
 └── tests/                   # offline gates
 ```
 
-`skills/` is the source of truth. `.hermes-plugin/` is the thin Hermes adapter.
+`skills/` is the source of truth. `.hermes-plugin/` and `.antigravity-plugin/` are thin harness adapters.
 
 ## Development gates
 
@@ -98,6 +99,7 @@ The runner covers:
 | Shell lint helper | `tests/shell-lint/test-lint-shell.sh` |
 | Version bump tooling | `tests/version-bump/test-bump-version.sh` |
 | Hermes registration + bootstrap | `python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v` |
+| Antigravity manifest + layout invariants | `python3 -m unittest discover -s tests/antigravity -t tests/antigravity -p 'test_*.py' -v` |
 | `upload_messages` with fake `gh`/`gt` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
 | Repository shell lint | `scripts/lint-shell.sh` |
 
@@ -105,7 +107,7 @@ No network and no third-party tools are required. See [docs/testing.md](docs/tes
 
 ## Versioning
 
-`.hermes-plugin/plugin.yaml` is the single version source.
+`.hermes-plugin/plugin.yaml` and `.antigravity-plugin/plugin.json` are kept in sync through `.version-bump.json`.
 
 ```bash
 scripts/bump-version.sh <X.Y.Z>   # bump + audit
@@ -140,9 +142,9 @@ python3 scripts/check_translation_pairing.py --check-tree . --depth 1
 
 ## Harness support
 
-The current adapter targets Hermes. No other harness is wired today. Adding one is a deliberate change that ships its own manifest directory, bootstrap, and integration tests; the `skills/` content is written to be reusable across adapters.
+Adapters currently target **Hermes Agent** (`.hermes-plugin/`) and **Google Antigravity** (`.antigravity-plugin/`). Adding another harness is a deliberate change that ships its own manifest directory, bootstrap (if needed), and integration tests; the `skills/` content is written to be reusable across adapters.
 
-This repository currently has no `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `commands/`, `agents/`, `hooks/` directory, or `package.json`. See [docs/hermes-plugin.md](docs/hermes-plugin.md) for the Hermes adapter contract.
+This repository currently has no `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `commands/`, `agents/`, `hooks/` directory, `hooks.json`, or `package.json`. See [docs/hermes-plugin.md](docs/hermes-plugin.md) for the Hermes adapter contract and [docs/antigravity-plugin.md](docs/antigravity-plugin.md) for the Antigravity adapter contract.
 
 ## Compatibility target
 
