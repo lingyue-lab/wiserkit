@@ -1,6 +1,7 @@
 {
   "files": [
-    { "path": ".hermes-plugin/plugin.yaml", "field": "version" }
+    { "path": ".hermes-plugin/plugin.yaml", "field": "version" },
+    { "path": ".antigravity-plugin/plugin.json", "field": "version" }
   ],
   "audit": {
     "exclude": [
@@ -9,7 +10,8 @@
       "tests/",
       ".version-bump.json",
       "scripts/bump-version.py",
-      "scripts/bump-version.sh"
+      "scripts/bump-version.sh",
+      "docs/superpowers/"
     ]
   }
 }

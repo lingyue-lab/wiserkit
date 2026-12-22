@@ -32,6 +32,11 @@ run_suite "hermes-plugin" env PYTHONDONTWRITEBYTECODE=1 \
   -s "$REPO_ROOT/tests/hermes" \
   -t "$REPO_ROOT/tests/hermes" \
   -p 'test_*.py' -v
+run_suite "antigravity-plugin" env PYTHONDONTWRITEBYTECODE=1 \
+  python3 -m unittest discover \
+  -s "$REPO_ROOT/tests/antigravity" \
+  -t "$REPO_ROOT/tests/antigravity" \
+  -p 'test_*.py' -v
 run_suite "upload-messages" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-upload-messages.sh"
 run_suite "dispatch-reply-contract" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-dispatch-reply-contract.sh"
 run_suite "summary-language" bash "$REPO_ROOT/tests/auto-fix-git-issue/test-summary-language.sh"
@@ -42,4 +47,4 @@ if ((FAILURES > 0)); then
   echo "$FAILURES test suite(s) failed" >&2
   exit 1
 fi
-echo "ALL TEST SUITES PASSED (10)"
+echo "ALL TEST SUITES PASSED (11)"
