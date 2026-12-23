@@ -100,7 +100,7 @@ assert_contains "$skill" 'long-blocking tasks' "the skill forbids long-blocking 
 assert_contains "$skill" 'delegated subagent' "the skill routes long-blocking work to a delegated subagent"
 assert_contains "$skill" '`sleep N`' "the skill requires sleep between repeated child actions"
 assert_contains "$skill" '`cd ... && sleep N ...`' "the skill names an embedded sleep action"
-assert_contains "$skill_zh" '长时间阻塞任务' "the zh skill forbids long-blocking supervisor work"
+assert_contains "$skill_zh" '长阻塞任务' "the zh skill forbids long-blocking supervisor work"
 assert_contains "$skill_zh" '委派的子代理' "the zh skill routes long-blocking work to a delegated subagent"
 assert_contains "$skill_zh" '`sleep N`' "the zh skill requires sleep between repeated child actions"
 assert_contains "$skill_zh" '`cd ... && sleep N ...`' "the zh skill names an embedded sleep action"

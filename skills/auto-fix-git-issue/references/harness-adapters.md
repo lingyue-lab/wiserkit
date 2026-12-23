@@ -27,4 +27,4 @@ Maps the skill's host-neutral pipeline concepts to the concrete tools, commands,
 | `live_transcript` field | Host-returned redacted operational log path | Pass `null` (`invoke_subagent` exposes no `live_transcript` path and wakes the parent reactively when finished) |
 | Session history / DB note | Hermes profile's `state.db` | Host session transcript or logs |
 | Terminal cwd behavior | Persistent across calls; pass `workdir=` or an explicit `cd` | New shell session per `run_command` call with no `workdir=` parameter; always prefix commands with `cd <worktree> && ...` or pass `-C <worktree>` |
-| Long-blocking / stop rule | Only a `delegate_task` child may run repeated polling or `sleep N` | Only a delegated subagent (`invoke_subagent` child) may run repeated polling or `sleep N`; never poll a subagent in a loop (wait for reactive wakeup) |
+| Long-blocking rule | Only a `delegate_task` child may run repeated polling or `sleep N` | Only a delegated subagent (`invoke_subagent` child) may run repeated polling or `sleep N`; never poll a subagent in a loop (wait for reactive wakeup) |
