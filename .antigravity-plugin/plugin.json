@@ -1,0 +1,15 @@
+{
+  "name": "wiserkit",
+  "displayName": "WiserKit",
+  "version": "0.1.0",
+  "description": "End-to-end workflow skills for AI coding agents, including automated Issue-to-PR delivery via auto-fix-git-issue.",
+  "author": {
+    "name": "LeapAide"
+  },
+  "repository": "https://github.com/lingyue-lab/wiserkit",
+  "suggestedPrompts": [
+    "Use auto-fix-git-issue to deliver a GitHub or Gitea Issue end to end",
+    "Run auto-fix-git-issue to check whether an Issue has enough detail before starting",
+    "Continue an in-progress auto-fix-git-issue pipeline from its latest handoff"
+  ]
+}

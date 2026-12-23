@@ -9,7 +9,8 @@
 #
 # It also checks the supervisor-side no-long-blocking rule: repeated actions
 # to confirm a condition and a single action containing `sleep N` run only in
-# a `delegate_task` child, in both language twins.
+# a delegated subagent, in both language twins, and that the harness adapter
+# guide maps both Hermes (`delegate_task`) and Antigravity (`invoke_subagent`).
 #
 # Usage: tests/auto-fix-git-issue/test-dispatch-reply-contract.sh
 set -euo pipefail
@@ -96,13 +97,29 @@ assert_contains "$guide" "## Supplement" "the message template carries the Suppl
 skill="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/SKILL.md")"
 skill_zh="$(cat "$REPO_ROOT/skills/auto-fix-git-issue/SKILL.zh-CN.md")"
 assert_contains "$skill" 'long-blocking tasks' "the skill forbids long-blocking supervisor work"
-assert_contains "$skill" '`delegate_task` child' "the skill routes long-blocking work to a delegate_task child"
+assert_contains "$skill" 'delegated subagent' "the skill routes long-blocking work to a delegated subagent"
 assert_contains "$skill" '`sleep N`' "the skill requires sleep between repeated child actions"
 assert_contains "$skill" '`cd ... && sleep N ...`' "the skill names an embedded sleep action"
-assert_contains "$skill_zh" '长时间阻塞任务' "the zh skill forbids long-blocking supervisor work"
-assert_contains "$skill_zh" '`delegate_task`' "the zh skill routes long-blocking work to delegate_task"
+assert_contains "$skill_zh" '长阻塞任务' "the zh skill forbids long-blocking supervisor work"
+assert_contains "$skill_zh" '委派的子代理' "the zh skill routes long-blocking work to a delegated subagent"
 assert_contains "$skill_zh" '`sleep N`' "the zh skill requires sleep between repeated child actions"
 assert_contains "$skill_zh" '`cd ... && sleep N ...`' "the zh skill names an embedded sleep action"
+
+ADAPTERS="$REPO_ROOT/skills/auto-fix-git-issue/references/harness-adapters.md"
+ADAPTERS_ZH="$REPO_ROOT/skills/auto-fix-git-issue/references/harness-adapters.zh-CN.md"
+for adapters_path in "$ADAPTERS" "$ADAPTERS_ZH"; do
+  if [[ ! -f "$adapters_path" ]]; then
+    fail "missing adapter guide: ${adapters_path#"$REPO_ROOT"/}"
+    continue
+  fi
+  adapters="$(cat "$adapters_path")"
+  label="${adapters_path#"$REPO_ROOT"/}"
+  assert_contains "$adapters" 'delegate_task' "$label: maps Hermes delegate_task"
+  assert_contains "$adapters" 'invoke_subagent' "$label: maps Antigravity invoke_subagent"
+  assert_contains "$adapters" 'clarify' "$label: maps Hermes clarify"
+  assert_contains "$adapters" 'ask_question' "$label: maps Antigravity ask_question"
+  assert_contains "$adapters" 'run_command' "$label: documents Antigravity run_command cwd behavior"
+done
 
 if ((FAILURES > 0)); then
   echo "FAIL: $FAILURES dispatch guide check(s) failed" >&2

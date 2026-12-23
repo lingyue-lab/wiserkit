@@ -2,8 +2,8 @@
 """Bump the version declared in .version-bump.json across manifests.
 
 Only the Python standard library is used, so the gate works on a bare
-checkout. YAML targets are limited to a single top-level string field, which
-covers this repository's plugin manifest.
+checkout. Targets are limited to a single top-level string field in YAML or
+JSON manifests, which covers this repository's plugin manifests.
 """
 
 import json
@@ -138,6 +138,7 @@ def parse_yaml_target(path, field):
             "string; quote it (for example version: \"1.0.0\")"
         )
     return {
+        "kind": "yaml",
         "path": path,
         "text": text,
         "line_number": line_number,
@@ -149,17 +150,158 @@ def parse_yaml_target(path, field):
     }
 
 
+def _scan_json_string(text, start):
+    """Return ``(decoded, inner_start, inner_end, next_index)`` for a JSON string."""
+    index = start + 1
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == '"':
+            decoded = json.loads(text[start : index + 1])
+            return decoded, start + 1, index, index + 1
+        index += 1
+    fail("unterminated JSON string")
+
+
+def _find_json_top_level_version_spans(text):
+    """Return ``(spans, key_count)`` for top-level ``"version"`` keys."""
+    spans = []
+    key_count = 0
+    stack = []
+    expecting_key = False
+    index = 0
+    length = len(text)
+
+    while index < length:
+        char = text[index]
+        if char in " \t\r\n":
+            index += 1
+            continue
+        if char == "{":
+            stack.append("{")
+            expecting_key = True
+            index += 1
+            continue
+        if char == "}":
+            if stack:
+                stack.pop()
+            expecting_key = False
+            index += 1
+            continue
+        if char == "[":
+            stack.append("[")
+            expecting_key = False
+            index += 1
+            continue
+        if char == "]":
+            if stack:
+                stack.pop()
+            expecting_key = False
+            index += 1
+            continue
+        if char == ",":
+            expecting_key = bool(stack and stack[-1] == "{")
+            index += 1
+            continue
+        if char == '"':
+            is_top_level_key = stack == ["{"] and expecting_key
+            decoded, _inner_start, _inner_end, next_index = _scan_json_string(
+                text, index
+            )
+            index = next_index
+            if is_top_level_key:
+                expecting_key = False
+                while index < length and text[index] in " \t\r\n":
+                    index += 1
+                if index < length and text[index] == ":":
+                    index += 1
+                    while index < length and text[index] in " \t\r\n":
+                        index += 1
+                    if decoded == "version":
+                        key_count += 1
+                        if index < length and text[index] == '"':
+                            _val, val_start, val_end, val_next = _scan_json_string(
+                                text, index
+                            )
+                            spans.append((val_start, val_end))
+                            index = val_next
+            continue
+        index += 1
+
+    return spans, key_count
+
+
+def parse_json_target(path, field):
+    if field != "version":
+        fail(f"unsupported field '{field}' in {path}")
+    if path.suffix != ".json":
+        fail(f"unsupported manifest format: {path}")
+
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            text = handle.read()
+    except OSError as exc:
+        fail(f"cannot read {path}: {exc}")
+
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        fail(f"invalid JSON in {path}: {exc}")
+
+    if not isinstance(data, dict):
+        fail(f"{path} must contain a top-level JSON object")
+    if field not in data:
+        fail(f"{path} has no top-level '{field}' key")
+    value = data[field]
+    if not isinstance(value, str) or not value:
+        fail(
+            f"{path} '{field}' {value!r} is not a non-empty JSON string; "
+            'quote it (for example "version": "1.0.0")'
+        )
+
+    spans, key_count = _find_json_top_level_version_spans(text)
+    if key_count != 1:
+        fail(
+            f"{path} has {key_count} top-level '{field}' keys; expected one"
+        )
+    if len(spans) != 1:
+        fail(
+            f"{path} has {len(spans)} top-level '{field}' string entries; "
+            "expected one"
+        )
+    start, end = spans[0]
+    return {
+        "kind": "json",
+        "path": path,
+        "text": text,
+        "start": start,
+        "end": end,
+        "value": value,
+    }
+
+
 def read_targets(config):
     targets = []
     for entry in config["files"]:
         path = REPO_ROOT / entry["path"]
         if not path.is_file():
             fail(f"declared manifest is missing: {entry['path']}")
-        targets.append(parse_yaml_target(path, entry["field"]))
+        if path.suffix in {".yaml", ".yml"}:
+            targets.append(parse_yaml_target(path, entry["field"]))
+        elif path.suffix == ".json":
+            targets.append(parse_json_target(path, entry["field"]))
+        else:
+            fail(f"unsupported manifest format: {path}")
     return targets
 
 
 def render_bumped_text(target, new_version):
+    if target["kind"] == "json":
+        text = target["text"]
+        return f'{text[:target["start"]]}{new_version}{text[target["end"]:]}'
     body = f'{target["quote"]}{new_version}{target["quote"]}'
     new_line = f'{target["prefix"]}{body}{target["trailing"]}{target["ending"]}'
     lines = target["text"].splitlines(keepends=True)

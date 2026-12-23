@@ -10,7 +10,7 @@ title: wiserkit
 
 # wiserkit
 
-当前接入 Hermes 的技能框架。它**按限定名使用 [superpowers]，不修改它**；从不复制 superpowers 文件、按路径读取或编辑它。
+接入 Hermes Agent 与 Google Antigravity 的技能框架。它**按限定名使用 [superpowers]，不修改它**；从不复制 superpowers 文件、按路径读取或编辑它。
 
 第一个内置技能是 `auto-fix-git-issue`。
 
@@ -71,16 +71,17 @@ hermes plugins doctor . --ci
 
 ```text
 wiserkit/
+├── .antigravity-plugin/     # Antigravity native plugin manifest
 ├── .hermes-plugin/          # Hermes manifest + register(ctx)
 ├── .github/                 # PR / issue templates
-├── docs/                    # testing and Hermes plugin guides
+├── docs/                    # testing, Hermes, and Antigravity plugin guides
 ├── scripts/                 # shell lint + version bump
 ├── skills/
 │   └── auto-fix-git-issue/  # SKILL.md, prompts, references, upload_messages
 └── tests/                   # offline gates
 ```
 
-`skills/` 是唯一内容源，`.hermes-plugin/` 是轻量 Hermes 适配层。
+`skills/` 是唯一内容源，`.hermes-plugin/` 与 `.antigravity-plugin/` 是轻量宿主适配层。
 
 ## 开发门禁
 
@@ -98,6 +99,7 @@ tests/run-all.sh
 | shell lint 脚本自身 | `tests/shell-lint/test-lint-shell.sh` |
 | 版本升级工具 | `tests/version-bump/test-bump-version.sh` |
 | Hermes 注册 + bootstrap | `python3 -m unittest discover -s tests/hermes -t tests/hermes -p 'test_*.py' -v` |
+| Antigravity 清单 + 目录不变量 | `python3 -m unittest discover -s tests/antigravity -t tests/antigravity -p 'test_*.py' -v` |
 | `upload_messages` + 假 `gh`/`gt` | `tests/auto-fix-git-issue/test-upload-messages.sh` |
 | 仓库 shell lint | `scripts/lint-shell.sh` |
 
@@ -105,7 +107,7 @@ tests/run-all.sh
 
 ## 版本管理
 
-`.hermes-plugin/plugin.yaml` 是唯一版本源。
+`.hermes-plugin/plugin.yaml` 与 `.antigravity-plugin/plugin.json` 通过 `.version-bump.json` 保持同步。
 
 ```bash
 scripts/bump-version.sh <X.Y.Z>   # bump + audit
@@ -140,9 +142,9 @@ python3 scripts/check_translation_pairing.py --check-tree . --depth 1
 
 ## Harness 支持
 
-当前适配层面向 Hermes。目前没有接入其他 harness。新增 harness 应是一次独立改动，自带清单目录、bootstrap 与集成测试；`skills/` 内容按可跨适配层复用的方式编写。
+当前适配层面向 **Hermes Agent**（`.hermes-plugin/`）与 **Google Antigravity**（`.antigravity-plugin/`）。新增其他 harness 应是一次独立改动，自带清单目录、bootstrap（如需要）与集成测试；`skills/` 内容按可跨适配层复用的方式编写。
 
-本仓库目前没有 `.claude-plugin/`、`.codex-plugin/`、`.cursor-plugin/`、`commands/`、`agents/`、`hooks/` 目录或 `package.json`。当前 Hermes 适配层契约见 [docs/hermes-plugin.zh-CN.md](docs/hermes-plugin.zh-CN.md)。
+本仓库目前没有 `.claude-plugin/`、`.codex-plugin/`、`.cursor-plugin/`、`commands/`、`agents/`、`hooks/` 目录、`hooks.json` 或 `package.json`。Hermes 适配层契约见 [docs/hermes-plugin.zh-CN.md](docs/hermes-plugin.zh-CN.md)，Antigravity 适配层契约见 [docs/antigravity-plugin.zh-CN.md](docs/antigravity-plugin.zh-CN.md)。
 
 ## 兼容目标
 

@@ -237,6 +237,203 @@ run_bump "$repo_audit" --audit
 assert_equals "$STATUS" "0" "--audit exits 0 after the undeclared file is removed"
 assert_contains "$OUT" "All clear" "--audit reports clean after removal"
 
+# --- JSON + YAML manifest support ----------------------------------------
+make_json_repo() {
+  local repo="$1"
+  make_repo "$repo"
+  mkdir -p "$repo/.antigravity-plugin"
+  cat >"$repo/.version-bump.json" <<'JSON'
+{
+  "files": [
+    { "path": ".hermes-plugin/plugin.yaml", "field": "version" },
+    { "path": ".antigravity-plugin/plugin.json", "field": "version" }
+  ],
+  "audit": {
+    "exclude": ["RELEASE-NOTES.md", "tests/"]
+  }
+}
+JSON
+  cat >"$repo/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "name": "wiserkit",
+  "version": "1.2.3",
+  "description": "Demo plugin"
+}
+JSON
+}
+
+repo_json="$TEST_ROOT/json-happy"
+make_json_repo "$repo_json"
+json_manifest="$repo_json/.antigravity-plugin/plugin.json"
+run_bump "$repo_json" --check
+assert_equals "$STATUS" "0" "YAML+JSON --check exits 0 when in sync"
+assert_contains "$OUT" ".antigravity-plugin/plugin.json" "YAML+JSON --check lists JSON manifest"
+run_bump "$repo_json" --audit
+assert_equals "$STATUS" "0" "YAML+JSON --audit exits 0 when clean"
+cp "$json_manifest" "$TEST_ROOT/json.before"
+run_bump "$repo_json" 2.3.4
+assert_equals "$STATUS" "0" "YAML+JSON bump exits 0"
+assert_contains "$(cat "$repo_json/.hermes-plugin/plugin.yaml")" 'version: "2.3.4"  # keep this comment' "YAML+JSON bump updates YAML"
+assert_contains "$(cat "$json_manifest")" '  "version": "2.3.4",' "YAML+JSON bump updates JSON and preserves indentation"
+assert_equals "$(wc -l <"$TEST_ROOT/json.before" | tr -d ' ')" \
+  "$(wc -l <"$json_manifest" | tr -d ' ')" "JSON bump preserves line count"
+python3 - "$json_manifest" <<'PY'
+import json, sys
+from pathlib import Path
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+data = json.loads(text)
+assert list(data.keys()) == ["name", "version", "description"], list(data.keys())
+assert data["version"] == "2.3.4"
+assert text.endswith("\n")
+PY
+if (($? == 0)); then
+  pass "JSON bump preserves key order and trailing newline"
+else
+  fail "JSON bump preserves key order and trailing newline"
+fi
+run_bump "$repo_json" --check
+assert_equals "$STATUS" "0" "YAML+JSON post-bump --check exits 0"
+
+# --- JSON CRLF preservation -----------------------------------------------
+repo_json_crlf="$TEST_ROOT/json-crlf"
+make_json_repo "$repo_json_crlf"
+printf '{\r\n  "name": "wiserkit",\r\n  "version": "1.2.3"\r\n}\r\n' \
+  >"$repo_json_crlf/.antigravity-plugin/plugin.json"
+run_bump "$repo_json_crlf" 2.3.4
+assert_equals "$STATUS" "0" "JSON CRLF bump exits 0"
+if grep -q $'\r' "$repo_json_crlf/.antigravity-plugin/plugin.json"; then
+  pass "JSON bump preserves CRLF line endings"
+else
+  fail "JSON bump preserves CRLF line endings"
+fi
+assert_contains "$(cat "$repo_json_crlf/.antigravity-plugin/plugin.json")" \
+  '"version": "2.3.4"' "JSON CRLF bump updates version"
+
+# --- JSON nested version ignored when top-level exists --------------------
+repo_json_nested="$TEST_ROOT/json-nested"
+make_json_repo "$repo_json_nested"
+cat >"$repo_json_nested/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "nested": {
+    "version": "9.9.9"
+  },
+  "description": "Contains \"version\": \"1.2.3\" text",
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_nested" 3.4.5
+assert_equals "$STATUS" "0" "JSON nested+escaped bump exits 0"
+python3 - "$repo_json_nested/.antigravity-plugin/plugin.json" <<'PY'
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert data["nested"]["version"] == "9.9.9", data["nested"]
+assert data["description"] == 'Contains "version": "1.2.3" text', data["description"]
+assert data["version"] == "3.4.5", data["version"]
+PY
+if (($? == 0)); then
+  pass "JSON bump updates only top-level version and preserves nested/escaped text"
+else
+  fail "JSON bump updates only top-level version and preserves nested/escaped text"
+fi
+
+# --- JSON nested-only version rejected ------------------------------------
+repo_json_nested_only="$TEST_ROOT/json-nested-only"
+make_json_repo "$repo_json_nested_only"
+cat >"$repo_json_nested_only/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "nested": {
+    "version": "1.2.3"
+  }
+}
+JSON
+run_bump "$repo_json_nested_only" --check
+assert_equals "$STATUS" "1" "JSON nested-only version exits 1"
+
+# --- JSON duplicate top-level version rejected ----------------------------
+repo_json_dup_nonstring="$TEST_ROOT/json-dup-nonstring"
+make_json_repo "$repo_json_dup_nonstring"
+cat >"$repo_json_dup_nonstring/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "version": 123,
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_nonstring" --check
+assert_equals "$STATUS" "1" "JSON duplicate non-string+string version exits 1"
+
+repo_json_dup_unicode="$TEST_ROOT/json-dup-unicode"
+make_json_repo "$repo_json_dup_unicode"
+cat >"$repo_json_dup_unicode/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "\u0076ersion": null,
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_unicode" --check
+assert_equals "$STATUS" "1" "JSON duplicate unicode-escaped+string version exits 1"
+
+repo_json_dup_str="$TEST_ROOT/json-dup-str"
+make_json_repo "$repo_json_dup_str"
+cat >"$repo_json_dup_str/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "version": "1.2.3",
+  "version": "1.2.3"
+}
+JSON
+run_bump "$repo_json_dup_str" --check
+assert_equals "$STATUS" "1" "JSON duplicate string+string version exits 1"
+
+# --- JSON non-string version rejected and unchanged -----------------------
+repo_json_nonstring="$TEST_ROOT/json-nonstring"
+make_json_repo "$repo_json_nonstring"
+cat >"$repo_json_nonstring/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "name": "wiserkit",
+  "version": 123
+}
+JSON
+cp "$repo_json_nonstring/.antigravity-plugin/plugin.json" "$TEST_ROOT/json-nonstring.before"
+run_bump "$repo_json_nonstring" --check
+assert_equals "$STATUS" "1" "JSON non-string version exits 1"
+if cmp -s "$TEST_ROOT/json-nonstring.before" "$repo_json_nonstring/.antigravity-plugin/plugin.json"; then
+  pass "JSON non-string version leaves manifest unchanged"
+else
+  fail "JSON non-string version leaves manifest unchanged"
+fi
+
+# --- invalid JSON rejected and preflight blocks YAML write ----------------
+repo_json_invalid="$TEST_ROOT/json-invalid"
+make_json_repo "$repo_json_invalid"
+printf '{invalid json\n' >"$repo_json_invalid/.antigravity-plugin/plugin.json"
+cp "$repo_json_invalid/.hermes-plugin/plugin.yaml" "$TEST_ROOT/yaml-preflight.before"
+cp "$repo_json_invalid/.antigravity-plugin/plugin.json" "$TEST_ROOT/json-invalid.before"
+run_bump "$repo_json_invalid" 9.9.9
+assert_equals "$STATUS" "1" "invalid JSON target exits 1"
+if cmp -s "$TEST_ROOT/yaml-preflight.before" "$repo_json_invalid/.hermes-plugin/plugin.yaml"; then
+  pass "invalid JSON prevents writing YAML manifest"
+else
+  fail "invalid JSON prevents writing YAML manifest"
+fi
+if cmp -s "$TEST_ROOT/json-invalid.before" "$repo_json_invalid/.antigravity-plugin/plugin.json"; then
+  pass "invalid JSON leaves JSON manifest unchanged"
+else
+  fail "invalid JSON leaves JSON manifest unchanged"
+fi
+
+# --- YAML vs JSON drift detection -----------------------------------------
+repo_json_drift="$TEST_ROOT/json-drift"
+make_json_repo "$repo_json_drift"
+cat >"$repo_json_drift/.antigravity-plugin/plugin.json" <<'JSON'
+{
+  "name": "wiserkit",
+  "version": "7.8.9"
+}
+JSON
+run_bump "$repo_json_drift" --check
+assert_equals "$STATUS" "1" "YAML vs JSON drift exits 1"
+assert_contains "$OUT" "DRIFT DETECTED" "YAML vs JSON drift is reported"
+
 echo
 if ((FAILURES > 0)); then
   echo "FAIL: $FAILURES assertion(s) failed"

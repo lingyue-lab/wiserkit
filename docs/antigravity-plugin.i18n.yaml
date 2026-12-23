@@ -1,0 +1,26 @@
+# Bilingual-pair consistency record for antigravity-plugin.md / antigravity-plugin.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write docs/antigravity-plugin.md
+/:
+  en: b3c519ab95a8c3b8
+  zh: 64349ff73bf349cb
+/antigravity-plugin-packaging:
+  en: cda679e7e311673e
+  zh: 3bf25e776229dde1
+/antigravity-plugin-packaging/layout-invariants:
+  en: 68e6a8dff764bdf6
+  zh: cdf5331eee964f96
+/antigravity-plugin-packaging/why-no-hooksjson-in-v1:
+  en: 870fbf9bd60c353d
+  zh: 1bf2168ee54d0c8d
+/antigravity-plugin-packaging/skill-adaptation:
+  en: f98ae3dccb0e1ac4
+  zh: c629a2bad0841e9b
+/antigravity-plugin-packaging/validation:
+  en: 6aff5c8beebc4f14
+  zh: b9fea6af442e4c28
+/antigravity-plugin-packaging/versioning:
+  en: b8d7cfceefa9424c
+  zh: c65bbb02483751ff

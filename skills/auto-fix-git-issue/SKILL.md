@@ -13,7 +13,7 @@ You are the supervisor. Compose a pipeline that drives the Issue to end-to-end d
 - `superpowers:subagent-driven-development`'s body produces an interaction: do not adjudicate; ask the human, then continue SDD.
 - A finishing base branch cannot be derived: ask the human for the base branch, then continue finishing.
 
-Supervisor must not run long-blocking tasks; only a `delegate_task` child may run them, so results arrive promptly:
+Supervisor must not run long-blocking tasks; only a delegated subagent may run them, so results arrive promptly:
 
 - Repeating an action to confirm a condition (e.g. repeatedly polling a process or `cat`-ing a file): a child must insert `sleep N` between repeats.
 - An action containing `sleep N` (e.g. `cd ... && sleep N ...`, `sleep N ...`) with a known, long duration.
@@ -22,7 +22,7 @@ Supervisor must not run long-blocking tasks; only a `delegate_task` child may ru
 
 **Mandatory worktree:** After readiness passes and before brainstorming, create and enter an isolated worktree with `superpowers:using-git-worktrees`; it is pre-authorized, so do not ask. Spec, plan, and SDD run there; the main checkout's working tree stays untouched. If creation fails, stop and ask. See the [isolated worktree guide](./references/isolated-worktree.md).
 
-**Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) first and follow its `role` / `goal` / `context`, report handoff, and Resume protocol.
+**Spec/plan subagent delegation:** Delegate `superpowers:brainstorming` and `superpowers:writing-plans` to subagents; read the [delegation guide](./references/subagent-dispatch.md) and [harness adapters](./references/harness-adapters.md) first.
 
 **Message sync:** Key messages (checkpoint summaries and Rulings) upload via `scripts/upload_messages` (`gh`/`gt`). Read the [message sync guide](./references/messages-sync.md) before syncing.
 
@@ -45,17 +45,7 @@ digraph when_to_use {
 }
 ```
 
-### superpowers plugin available?
-
-```bash
-hermes plugins show superpowers
-```
-
-### Install superpowers plugin
-
-```bash
-hermes plugins install obra/superpowers --enable
-```
+Check whether the `superpowers` plugin is available and how to install it via [harness adapters](./references/harness-adapters.md).
 
 ### Is the Issue complete?
 
