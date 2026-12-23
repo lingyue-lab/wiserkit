@@ -36,7 +36,7 @@ title: 隔离 worktree
 - 每次 dispatch context 的 `workspace` 是 worktree，绝不是主 checkout。
 - `spec_out` 和 `plan_out` 位于 `<worktree>/docs/superpowers/specs/` 和 `<worktree>/docs/superpowers/plans/`。
 - 从 worktree 中运行 SDD 脚本（`bash <skill-dir>/scripts/sdd-workspace -C <worktree> <plan>`，或先 `cd`）。SDD 账本、brief、report 和 review package 都在 `<worktree>/.superpowers/sdd/` 下。
-- 陷阱：`sdd-workspace`、`task-brief`、`review-package` 都按当前 cwd 解析 OUTPUT 目录。在终端 cwd 会跨调用保持的宿主（如 Hermes）上，过期 cwd（例如 `cd` 进技能目录之后）会把 brief / package 静默写到 worktree 之外——每条命令都要显式传 `workdir=` 或显式 `cd`。在每次命令都是新 shell 会话且无 `workdir=` 参数的宿主（如 Antigravity 的 `run_command`）上，cwd 不跨调用保持——每条命令都要加 `cd <worktree> && ...` 前缀或传 `-C <worktree>`。无论哪种宿主，都要确认打印出的输出路径在 `<worktree>/.superpowers/sdd/` 之下。
+- 陷阱：`sdd-workspace`、`task-brief`、`review-package` 都按当前 cwd 解析 OUTPUT 目录。过期 cwd（例如 `cd` 进技能目录之后）会把 brief / package 静默写到 worktree 之外——每条命令都要加 `cd <worktree> && ...` 前缀或传 `-C <worktree>`，并确认打印出的输出路径在 `<worktree>/.superpowers/sdd/` 之下。
 - finishing 在 worktree 中运行；它的 push + create-PR 选项按设计保留 worktree。
 
 ## 校验与恢复

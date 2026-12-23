@@ -36,7 +36,7 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 - `workspace` in every dispatch context is the worktree, never the main checkout.
 - `spec_out` and `plan_out` are under `<worktree>/docs/superpowers/specs/` and `<worktree>/docs/superpowers/plans/`.
 - Run SDD scripts from the worktree (`bash <skill-dir>/scripts/sdd-workspace -C <worktree> <plan>` or after `cd`). The SDD ledger, briefs, reports, and review packages live under `<worktree>/.superpowers/sdd/`.
-- Pitfall: `sdd-workspace`, `task-brief`, and `review-package` resolve their OUTPUT directory from the current cwd. On hosts where terminal cwd persists between calls (e.g. Hermes), a stale cwd (such as after `cd` into the skill dir) silently writes briefs/packages outside the worktree — always pass `workdir=` or an explicit `cd`. On hosts where each command runs in a new shell session without `workdir=` (e.g. Antigravity `run_command`), cwd does not persist across calls — always prefix every command with `cd <worktree> && ...` or pass `-C <worktree>`. In both cases, verify the printed output path is under `<worktree>/.superpowers/sdd/`.
+- Pitfall: `sdd-workspace`, `task-brief`, and `review-package` resolve their OUTPUT directory from the current cwd. A stale cwd (such as after `cd` into the skill dir) silently writes briefs/packages outside the worktree — always prefix every command with `cd <worktree> && ...` or pass `-C <worktree>`, and verify the printed output path is under `<worktree>/.superpowers/sdd/`.
 - Finishing runs in the worktree; its push + create-PR choice keeps the worktree by design.
 
 ## Verify and recover
