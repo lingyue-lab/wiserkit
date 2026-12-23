@@ -371,7 +371,7 @@ context: |
 
 Key context fields:
 
-- `gate_answered` / `gate_out`: `gate_answered` is the handled old gate this resume answers; it is self-contained for Issue / spec / plan (the child gets resume context from its `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts`). `gate_out` is the pre-set new handoff path where the new child writes when a new interaction gate arises. They are independent; never overwrite each other.
+- `gate_answered` / `gate_out`: `gate_answered` is the handled old gate this resume answers; it is self-contained for Issue / spec / plan (the child gets resume context from its `## Issue`, `## Current Spec`, `## Current Plan`, and `artifacts`). `gate_out` is the pre-set new handoff path where the new child writes when a new interaction gate arises later. They are independent; never overwrite each other.
 - `answer`: the supervisor's answer to `gate_answered`, or the forwarded human answer; the child resumes from it. Must not be empty.
 - `live_transcript`: optional live transcript path returned by the dispatch or the old child (for example, on Hermes this is `<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`, a truncated/redacted operational log retained 7 days, **not the full conversation in the host session database**). On hosts that do not expose a dispatch live transcript (such as Antigravity), it is `null`. When exposed, it is passed to the Resume child to supplement `gate_answered` with additional detail; the supervisor must not read it before the child's result arrives, and may read it for debugging after the child's result has been delivered.
 - `handoff_template`: the new child's `gate_out` handoff must follow this template.

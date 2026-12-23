@@ -371,7 +371,7 @@ context: |
 
 重点 context 字段：
 
-- `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate，它自包含 Issue / spec / plan，child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息；`gate_out` 是预设的新 handoff 路径，新 child 产生新交互门时写到该路径。两者独立，不得互相覆盖。
+- `gate_answered` / `gate_out`：`gate_answered` 是本次 resume 所回复的、已被处理的旧 gate，它自包含 Issue / spec / plan，child 从它的 `## Issue`、`## Current Spec`、`## Current Plan`、`artifacts` 取得 resume 所需信息；`gate_out` 是预设的新 handoff 路径，新 child 后面产生新交互门时写到该路径。两者独立，不得互相覆盖。
 - `answer`：supervisor 对 `gate_answered` 的答复，或 supervisor 转发的人类回答；child 按它恢复。不得为空。
 - `live_transcript`：dispatch 或旧 child 返回的可选 live transcript 路径（例如在 Hermes 上它是 `<HERMES_HOME>/cache/delegation/live/<delegation_id>/task-<n>.log`，为截断/脱敏的操作日志，7 天保留，**不是宿主会话数据库中的完整对话**）。若宿主不暴露 dispatch live transcript（如 Antigravity），它为 `null`。若宿主暴露，它会在 Resume 时传给 child，为 `gate_answered` 补充更多细节；supervisor 不得在 child 结果返回之前提前查看，child 结果返回后可以读取用于调试。
 - `handoff_template`：新 child 写 `gate_out` 文档必须遵循该模板。

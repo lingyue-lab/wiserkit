@@ -23,7 +23,7 @@ title: 宿主适配器映射
 | 按名加载技能 | `skill_view("superpowers:<name>")` | 读取会话技能列表中显示的 `SKILL.md` 路径；不得复制、改写、自行生成 `superpowers` 文件 |
 | 子代理委派工具 | `delegate_task`（`role`、`goal`、`context`） | `invoke_subagent`（`TypeName: "self"`、`Role`、`Prompt`、`Workspace: "inherit"`，并在 `Prompt` 中写明 worktree 绝对路径） |
 | 禁止子代理调用的工具 | `clarify` | `ask_question` |
-| 交互门后的 Resume | 旧 child 保持停止；携带 `gate_answered` 派发新 child | 保持相同协议：旧 child 保持停止；携带 `gate_answered` 调用新子代理 |
+| 交互门后的 Resume | 旧 child 保持停止；携带 `gate_answered` 派发新 child | 和 Hermes Agent 一致：旧 child 保持停止；携带 `gate_answered` 调用新子代理 |
 | `live_transcript` 字段 | 宿主返回的脱敏操作日志路径 | 传 `null`（`invoke_subagent` 不暴露 `live_transcript` 路径，完成后会自动唤醒父会话） |
 | 会话历史 / 数据库说明 | Hermes profile 的 `state.db` | 宿主会话 transcript 或日志 |
 | 终端 cwd 行为 | 跨命令持久化；传 `workdir=` 或显式 `cd` | 每次 `run_command` 调用都是新 shell 会话且无 `workdir=` 参数；每条命令必须显式写 `cd <worktree> && ...` 或 `-C <worktree>` |

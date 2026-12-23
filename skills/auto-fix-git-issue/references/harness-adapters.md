@@ -23,7 +23,7 @@ Maps the skill's host-neutral pipeline concepts to the concrete tools, commands,
 | Load a skill by name | `skill_view("superpowers:<name>")` | Read the skill's `SKILL.md` path shown in the session skill list; never copy, patch, or vendor `superpowers` files |
 | Subagent dispatch tool | `delegate_task` (`role`, `goal`, `context`) | `invoke_subagent` (`TypeName: "self"`, `Role`, `Prompt`, `Workspace: "inherit"` with the absolute worktree path included in `Prompt`) |
 | Tools forbidden to child during gate handling | `clarify` | `ask_question` |
-| Resume after a gate | Keep the old child stopped; dispatch a fresh child with `gate_answered` | Keep the same protocol: leave the old child stopped; invoke a fresh subagent with `gate_answered` |
+| Resume after a gate | Keep the old child stopped; dispatch a fresh child with `gate_answered` | Same as Hermes Agent: leave the old child stopped; invoke a fresh subagent with `gate_answered` |
 | `live_transcript` field | Host-returned redacted operational log path | Pass `null` (`invoke_subagent` exposes no `live_transcript` path and wakes the parent reactively when finished) |
 | Session history / DB note | Hermes profile's `state.db` | Host session transcript or logs |
 | Terminal cwd behavior | Persistent across calls; pass `workdir=` or an explicit `cd` | New shell session per `run_command` call with no `workdir=` parameter; always prefix commands with `cd <worktree> && ...` or pass `-C <worktree>` |
