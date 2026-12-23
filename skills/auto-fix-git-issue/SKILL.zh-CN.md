@@ -45,13 +45,7 @@ digraph when_to_use {
 }
 ```
 
-### superpowers plugin 可用?
-
-按 [宿主适配器映射](./references/harness-adapters.zh-CN.md) 检查。
-
-### 安装 superpowers plugin
-
-按上述指南安装或启用，完成后重新检查。
+superpowers plugin 检查（是否可用）和安装先读 [宿主适配器映射](./references/harness-adapters.zh-CN.md)。
 
 ### Issue 是否完备？
 

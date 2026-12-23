@@ -183,7 +183,7 @@ YAML front matter 字段说明：
 
 ## Dispatch
 
-所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。关于如何把下面的 `role` / `goal` / `context` 模板映射到当前宿主的委派工具（例如 Hermes 的 `delegate_task` 或 Antigravity 的 `invoke_subagent`），见 [宿主适配器映射](./harness-adapters.zh-CN.md)。
+所有路径（`gate_out`、`handoff_template`、`gate_answered`、`live_transcript` 等）都用绝对路径。下面的带参数（ `role` / `goal` / `context`）委派需根据当前宿主委派工具（例如 Hermes 的 `delegate_task` 或 Antigravity 的 `invoke_subagent`）的不同进行映射适配，见 [宿主适配器映射](./harness-adapters.zh-CN.md)。
 
 ### Initial Dispatch
 
@@ -204,7 +204,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -264,7 +264,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -335,7 +335,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 

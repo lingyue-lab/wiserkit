@@ -31,7 +31,7 @@ If real-world usage shows supervisor polling violations, a future change can eva
 `auto-fix-git-issue` keeps its core pipeline harness-neutral and puts tool/CLI mappings in [`skills/auto-fix-git-issue/references/harness-adapters.md`](../skills/auto-fix-git-issue/references/harness-adapters.md):
 
 - Checks the active session skill list (or Customizations / Marketplace) for `superpowers` skills instead of running `hermes plugins` commands.
-- Maps subagent dispatch to `invoke_subagent` (`TypeName: "self"`, `Workspace: "inherit"`, worktree absolute path in `Prompt`) and disables `ask_question` / `send_message` during gate handling.
+- Maps subagent dispatch to `invoke_subagent` (`TypeName: "self"`, `Workspace: "inherit"`, worktree absolute path in `Prompt`) and forbids blocking on `ask_question` during gate handling (with gate reporting kept in the final reply text, not `send_message`).
 - Passes `live_transcript: null` on Resume and documents that each `run_command` call starts a fresh shell session with no `workdir=` parameter.
 
 ## Validation

@@ -183,7 +183,7 @@ YAML front matter fields:
 
 ## Dispatch
 
-All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths. For how to map these `role` / `goal` / `context` templates to your host's dispatch tool (for example, `delegate_task` on Hermes or `invoke_subagent` on Antigravity), see the [harness adapter guide](./harness-adapters.md).
+All paths (`gate_out`, `handoff_template`, `gate_answered`, `live_transcript`, etc.) use absolute paths. The parameterized dispatches below (`role` / `goal` / `context`) must be mapped and adapted to your host's dispatch tool (for example, `delegate_task` on Hermes or `invoke_subagent` on Antigravity); see the [harness adapter guide](./harness-adapters.md).
 
 ### Initial Dispatch
 
@@ -204,7 +204,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -264,7 +264,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 
@@ -335,7 +335,7 @@ goal: |
     2. Read the context's `message_template`.
     3. Write your reply per the "# Reply contract" section below.
     4. End this turn.
-  - Do not use the host's user-question tool (e.g. clarify / ask_question) or send_message.
+  - Do not use the host's user-question tool (e.g. clarify / ask_question) to block for a human answer. Do not use send_message to report a gate (your final reply text is the only gate channel).
   - Request one gate at a time.
   - When the task is complete, write `report` as the handoff `kind`.
 

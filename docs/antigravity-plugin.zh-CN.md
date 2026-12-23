@@ -31,7 +31,7 @@ wiserkit 在 `.hermes-plugin/` 之外同时提供 **Antigravity 原生插件清�
 `auto-fix-git-issue` 保持核心流水线与宿主无关，把工具/CLI 映射集中在 [`skills/auto-fix-git-issue/references/harness-adapters.zh-CN.md`](../skills/auto-fix-git-issue/references/harness-adapters.zh-CN.md)：
 
 - 通过检查当前会话技能列表（或 Customizations / Marketplace）判断 `superpowers` 是否可用，而不运行 `hermes plugins` 命令。
-- 将子代理委派映射到 `invoke_subagent`（`TypeName: "self"`、`Workspace: "inherit"`，在 `Prompt` 中写明 worktree 绝对路径），并在交互门期间禁用 `ask_question` / `send_message`。
+- 将子代理委派映射到 `invoke_subagent`（`TypeName: "self"`、`Workspace: "inherit"`，在 `Prompt` 中写明 worktree 绝对路径），在交互门期间禁止用 `ask_question` 阻塞提问（gate 通过最终回复正文返回，不用 `send_message` 替代）。
 - Resume 时将 `live_transcript` 设为 `null`，并说明每次 `run_command` 都是新 shell 会话且无 `workdir=` 参数。
 
 ## 验证

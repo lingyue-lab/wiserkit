@@ -45,13 +45,7 @@ digraph when_to_use {
 }
 ```
 
-### superpowers plugin available?
-
-Check via [harness adapters](./references/harness-adapters.md).
-
-### Install superpowers plugin
-
-Install/enable per the guide above, then recheck.
+Check whether the `superpowers` plugin is available and how to install it via [harness adapters](./references/harness-adapters.md).
 
 ### Is the Issue complete?
 
