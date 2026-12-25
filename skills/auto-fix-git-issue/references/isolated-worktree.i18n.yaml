@@ -10,17 +10,17 @@
   en: 9fae72d075ed6d4b
   zh: fc2c3a09210ffdd8
 /isolated-worktree/rule:
-  en: 13f3d96fa90aaaa2
-  zh: 29dc37ae7b42b4e5
+  en: 4ff09e4678090ffe
+  zh: 117a3b895be8c925
 /isolated-worktree/create:
-  en: 92026fd1b9624989
-  zh: bc061dd6b7d79bbc
+  en: 620729207a7925df
+  zh: 865eda13bab0c5b1
 /isolated-worktree/working-directories-by-stage:
-  en: 87f4911d4bb199ae
-  zh: a6d5fc32350bd240
+  en: 5764d4db88147588
+  zh: 90bb2504d81b7fe1
 /isolated-worktree/verify-and-recover:
-  en: 93824c4275332d74
-  zh: ce8cfa3d1b946a3d
+  en: 9a261a5949290fe9
+  zh: 8d3b598cbbabfc0e
 /isolated-worktree/failure-and-override:
   en: 832f1cbe5fa3984e
   zh: 0820e81b6b67550c
