@@ -42,7 +42,7 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 
 ## Verify and recover
 
-Before dispatching a stage, and after compaction, verify `<worktree>` directly (no need to keep the shell's `pwd` inside `<worktree>` — this can run from `<repo>` or any directory):
+Before dispatching a stage, and after compaction, verify `<worktree>` directly:
 
 ```bash
 git -C <worktree> rev-parse --show-toplevel

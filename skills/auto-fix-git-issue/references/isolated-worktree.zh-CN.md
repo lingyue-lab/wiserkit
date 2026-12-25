@@ -42,7 +42,7 @@ title: 隔离 worktree
 
 ## 校验与恢复
 
-每次派发阶段前、以及压缩恢复后，直接校验 `<worktree>` 本身（不需要让 shell 的 `pwd` 留在 `<worktree>` 内，可在 `<repo>` 或任意目录执行）：
+每次派发阶段前、以及压缩恢复后，直接校验 `<worktree>` 本身：
 
 ```bash
 git -C <worktree> rev-parse --show-toplevel
