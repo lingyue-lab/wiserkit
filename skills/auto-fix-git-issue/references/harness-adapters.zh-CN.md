@@ -22,6 +22,7 @@ title: 宿主适配器映射
 | 缺失时安装 `superpowers` | 运行 `hermes plugins install obra/superpowers --enable` | 引导用户在 Antigravity 的 Customizations / Marketplace 中安装或启用 `superpowers`；不要运行 `hermes` CLI 命令 |
 | 按名加载技能 | `skill_view("superpowers:<name>")` | 读取会话技能列表中显示的 `SKILL.md` 路径；不得复制、改写、自行生成 `superpowers` 文件 |
 | 子代理委派工具 | `delegate_task`（`role`、`goal`、`context`） | `invoke_subagent`（`TypeName: "self"`、`Role`、`Prompt`、`Workspace: "inherit"`，并在 `Prompt` 中写明 worktree 绝对路径） |
+| 子代理 workspace 模式 | `delegate_task` 无 workspace 参数，默认从父会话复制 `session_cwd` — 须保持 `delegation.worktree_isolation: false`，避免再额外创建并自动清理 `subagent-<id>` worktree，并显式传入 `worktree` 以覆盖默认的 `WORKSPACE PATH:` 提示 | 固定传 `Workspace: "inherit"`（不得用 `"branch"` 或 `"share"`），并在 `Prompt` 中显式传入 `worktree` |
 | 禁止子代理调用的工具 | `clarify` | `ask_question` |
 | 交互门后的 Resume | 旧 child 保持停止；携带 `gate_answered` 派发新 child | 和 Hermes Agent 一致：旧 child 保持停止；携带 `gate_answered` 调用新子代理 |
 | `live_transcript` 字段 | 宿主返回的脱敏操作日志路径 | 传 `null`（`invoke_subagent` 不暴露 `live_transcript` 路径，完成后会自动唤醒父会话） |
