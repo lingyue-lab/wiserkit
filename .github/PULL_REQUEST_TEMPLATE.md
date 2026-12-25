@@ -5,7 +5,6 @@ PRs and reviews may be written in English or Chinese; maintainers will respond i
 - Model:
 - Harness and harness version:
 - Installed plugins:
-- What your human partner asked you to do:
 
 ## Human-authored summary (under 200 words)
 
