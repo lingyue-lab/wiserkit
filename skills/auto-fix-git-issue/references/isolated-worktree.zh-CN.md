@@ -42,7 +42,7 @@ title: 隔离 worktree
 
 ## 校验与恢复
 
-每次派发阶段前、以及压缩恢复后，先证明当前会话在 worktree 中：
+每次派发阶段前、以及压缩恢复后，先确认当前命令目录指向 worktree（例如 `cd <worktree>` 或传 `-C <worktree>`）：
 
 ```bash
 pwd -P
@@ -55,7 +55,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 git branch --show-current
 ```
 
-`GIT_DIR != GIT_COMMON`（且 `--show-superproject-working-tree` 为空，排除 submodule）用于区分 linked worktree 与主 checkout；`--show-toplevel` 必须等于记录的 worktree 路径，当前分支必须是为本 Issue 创建的分支（见「创建」第 1 步，不是主 checkout 的原分支）。如果会话在主 checkout（或 submodule 中），先重新进入 worktree；如果 worktree 已不存在，停下来问人类。
+`GIT_DIR != GIT_COMMON`（且 `--show-superproject-working-tree` 为空，排除 submodule）用于区分 linked worktree 与主 checkout；`--show-toplevel` 必须等于记录的 worktree 路径，当前分支必须是为本 Issue 创建的分支（见「创建」第 1 步，不是主 checkout 的原分支）。如果当前命令目录在主 checkout（或 submodule 中），先用 `cd <worktree>` 或 `-C <worktree>` 切到 worktree 再操作；如果 worktree 已不存在，停下来问人类。
 
 压缩恢复后，用 `artifacts.spec` / `artifacts.plan` 中某个目录执行 `git -C <dir> rev-parse --show-toplevel` 恢复 worktree 路径，或按为本 Issue 创建的分支过滤 `git worktree list`。`.leap-aide` 仍在主 checkout。
 

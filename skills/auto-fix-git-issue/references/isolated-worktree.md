@@ -42,7 +42,7 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 
 ## Verify and recover
 
-Before dispatching a stage, and after compaction, prove the session is in the worktree:
+Before dispatching a stage, and after compaction, prove the command cwd is in the worktree (for example after `cd <worktree>` or passing `-C <worktree>`):
 
 ```bash
 pwd -P
@@ -55,7 +55,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 git branch --show-current
 ```
 
-`GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule) distinguishes a linked worktree from the main checkout; `--show-toplevel` must equal the recorded worktree path and the branch must be the branch created for this Issue (step 1 of `## Create`, not the main checkout's original branch). If the session is in the main checkout (or a submodule), re-enter the worktree before acting. If the worktree is missing, stop and ask the human.
+`GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule) distinguishes a linked worktree from the main checkout; `--show-toplevel` must equal the recorded worktree path and the branch must be the branch created for this Issue (step 1 of `## Create`, not the main checkout's original branch). If the command cwd is in the main checkout (or a submodule), switch to the worktree with `cd <worktree>` or `-C <worktree>` before acting. If the worktree is missing, stop and ask the human.
 
 After compaction, recover the worktree path with `git -C <dir> rev-parse --show-toplevel` using a directory from the latest handoff's `artifacts.spec` / `artifacts.plan`, or from `git worktree list` filtered by the branch created for this Issue. `.leap-aide` remains in the main checkout.
 
