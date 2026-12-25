@@ -240,7 +240,7 @@ Context fields:
 
 - `issue`: Issue link or raw text; must not be empty.
 - `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
-- `worktree`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
+- `worktree`: the worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
 - `message_template`: the reply message template path; the child reads it before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; brainstorming must not re-litigate them. May be empty.
@@ -303,7 +303,7 @@ Context fields:
 
 - `issue`: Issue link or raw text; must not be empty.
 - `repo`: project path (the main checkout that holds `.leap-aide`); must not be empty.
-- `worktree`: the pipeline worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
+- `worktree`: the worktree created by the mandatory worktree step (never the main checkout or the skill directory); must not be empty.
 - `handoff_template`: the handoff written to `gate_out` must follow this template; must not be empty.
 - `message_template`: the reply message template path; the child reads it before writing the reply and fills exactly its four sections (`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`), with nothing outside them. Must not be empty.
 - `rulings`: the supervisor's rulings or forwarded human answers, with why; writing-plans must not re-litigate them. May be empty.
