@@ -24,7 +24,7 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 
 ## Create
 
-1. Derive a new branch name for this Issue from the Issue and the target repository's contribution docs (`AGENTS.md`, `CONTRIBUTING.md`, PR template, existing branches). Follow the repository's own convention; if there is none, use a concise descriptive name. The name must not already exist locally or on the remote (the main checkout stays on its original branch).
+1. Derive a new branch name for this Issue from the Issue and the target repository's docs (`AGENTS.md`, `CONTRIBUTING.md`, PR template, existing branches). Follow the repository's own convention; if there is none, use a concise descriptive name. The name must not already exist locally or on the remote (the main checkout stays on its original branch).
 2. If the name cannot be derived, or it already exists, ask the human; do not silently reuse or rename.
 3. Always create the worktree with `git worktree add` under `.worktrees/` — override `using-git-worktrees`'s native-tool preference (Step 1a) and do not let it pick an unignored `worktrees/` directory and commit `.gitignore` on the main checkout. Before invoking it, make sure `.worktrees/` is ignored without changing tracked files: `git check-ignore -q .worktrees/ || printf '.worktrees\n' >> "$(git rev-parse --git-common-dir)/info/exclude"`. If the repository already ignores it, do nothing.
 4. Invoke `superpowers:using-git-worktrees` to create the worktree on that new branch via `git worktree add` at `.worktrees/<branch>`.
@@ -42,20 +42,19 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 
 ## Verify and recover
 
-Before dispatching a stage, and after compaction, prove the command cwd is in the worktree (for example after `cd <worktree>` or passing `-C <worktree>`):
+Before dispatching a stage, and after compaction, verify `<worktree>` directly (no need to keep the shell's `pwd` inside `<worktree>` — this can run from `<repo>` or any directory):
 
 ```bash
-pwd -P
-git rev-parse --show-toplevel
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+git -C <worktree> rev-parse --show-toplevel
+GIT_DIR=$(cd <worktree> && cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd <worktree> && cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 echo "GIT_DIR=$GIT_DIR"
 echo "GIT_COMMON=$GIT_COMMON"
-git rev-parse --show-superproject-working-tree 2>/dev/null
-git branch --show-current
+git -C <worktree> rev-parse --show-superproject-working-tree 2>/dev/null
+git -C <worktree> branch --show-current
 ```
 
-`GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule) distinguishes a linked worktree from the main checkout; `--show-toplevel` must equal the recorded worktree path and the branch must be the branch created for this Issue (step 1 of `## Create`, not the main checkout's original branch). If the command cwd is in the main checkout (or a submodule), switch to the worktree with `cd <worktree>` or `-C <worktree>` before acting. If the worktree is missing, stop and ask the human.
+`<worktree>` must exist, satisfy `GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule), have `--show-toplevel` equal to the recorded worktree path, and be on the branch created for this Issue (step 1 of `## Create`, not the main checkout's original branch). If it is missing or fails these checks, stop and ask the human.
 
 After compaction, recover the worktree path with `git -C <dir> rev-parse --show-toplevel` using a directory from the latest handoff's `artifacts.spec` / `artifacts.plan`, or from `git worktree list` filtered by the branch created for this Issue. `.leap-aide` remains in the main checkout.
 

@@ -24,7 +24,7 @@ title: 隔离 worktree
 
 ## 创建
 
-1. 根据 Issue 和目标仓库的贡献文档（`AGENTS.md`、`CONTRIBUTING.md`、PR 模板、现有分支）为本 Issue 推导一个新分支名。遵循仓库自己的命名惯例；没有惯例时用简洁的描述性名称。该名称不得已存在于本地或远端（主 checkout 留在原分支）。
+1. 根据 Issue 和目标仓库的文档（`AGENTS.md`、`CONTRIBUTING.md`、PR 模板、现有分支）为本 Issue 推导一个新分支名。遵循仓库自己的命名惯例；没有惯例时用简洁的描述性名称。该名称不得已存在于本地或远端（主 checkout 留在原分支）。
 2. 无法推导名称，或名称已存在时，问人类；不得静默复用或改名。
 3. 固定使用 `git worktree add` 在 `.worktrees/` 下创建 worktree——覆盖 `using-git-worktrees` 优先使用原生工具的行为（Step 1a），也不要让它选中未忽略的 `worktrees/` 目录并在主 checkout 上修改、提交 `.gitignore`。调用前确保 `.worktrees/` 已被忽略且不改动被跟踪文件：`git check-ignore -q .worktrees/ || printf '.worktrees\n' >> "$(git rev-parse --git-common-dir)/info/exclude"`。仓库已经忽略时不要重复添加。
 4. 调用 `superpowers:using-git-worktrees`，通过 `git worktree add` 在该新分支上创建 `.worktrees/<branch>`。
@@ -42,20 +42,19 @@ title: 隔离 worktree
 
 ## 校验与恢复
 
-每次派发阶段前、以及压缩恢复后，先确认当前命令目录指向 worktree（例如 `cd <worktree>` 或传 `-C <worktree>`）：
+每次派发阶段前、以及压缩恢复后，直接校验 `<worktree>` 本身（不需要让 shell 的 `pwd` 留在 `<worktree>` 内，可在 `<repo>` 或任意目录执行）：
 
 ```bash
-pwd -P
-git rev-parse --show-toplevel
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+git -C <worktree> rev-parse --show-toplevel
+GIT_DIR=$(cd <worktree> && cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+GIT_COMMON=$(cd <worktree> && cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 echo "GIT_DIR=$GIT_DIR"
 echo "GIT_COMMON=$GIT_COMMON"
-git rev-parse --show-superproject-working-tree 2>/dev/null
-git branch --show-current
+git -C <worktree> rev-parse --show-superproject-working-tree 2>/dev/null
+git -C <worktree> branch --show-current
 ```
 
-`GIT_DIR != GIT_COMMON`（且 `--show-superproject-working-tree` 为空，排除 submodule）用于区分 linked worktree 与主 checkout；`--show-toplevel` 必须等于记录的 worktree 路径，当前分支必须是为本 Issue 创建的分支（见「创建」第 1 步，不是主 checkout 的原分支）。如果当前命令目录在主 checkout（或 submodule 中），先用 `cd <worktree>` 或 `-C <worktree>` 切到 worktree 再操作；如果 worktree 已不存在，停下来问人类。
+`<worktree>` 必须存在、满足 `GIT_DIR != GIT_COMMON`（且 `--show-superproject-working-tree` 为空，排除 submodule）、`--show-toplevel` 等于记录的 worktree 路径，且当前分支是为本 Issue 创建的分支（见「创建」第 1 步，不是主 checkout 的原分支）。如果 `<worktree>` 不存在或不满足上述校验，停下来问人类。
 
 压缩恢复后，用 `artifacts.spec` / `artifacts.plan` 中某个目录执行 `git -C <dir> rev-parse --show-toplevel` 恢复 worktree 路径，或按为本 Issue 创建的分支过滤 `git worktree list`。`.leap-aide` 仍在主 checkout。
 
