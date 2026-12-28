@@ -16,7 +16,7 @@ title: 整体交付检查点总结提示词
 
 - Issue、已批准的 Spec、plan
 - 交付分支的 `git log` / `git diff --stat`
-- SDD 收尾总结（含 Rulings；SDD 账本在收尾时删除）
+- SDD 收尾总结（含 Rulings；SDD 账本保留在 `<worktree>/.superpowers/sdd/<plan>/`）
 - 最终 whole-branch review 结果，以及跑过 fix wave 时的 scoped re-review 结果
 - 收尾创建的 PR
 

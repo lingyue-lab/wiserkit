@@ -24,7 +24,7 @@ Every pipeline runs in its own linked worktree. Create it after the readiness ga
 
 ## Create
 
-1. Derive a new branch name for this Issue from the Issue and the target repository's docs (`AGENTS.md`, `CONTRIBUTING.md`, PR template, existing branches). Follow the repository's own convention; if there is none, use a concise descriptive name. The name must not already exist locally or on the remote (the main checkout stays on its original branch).
+1. Derive a new branch name for this Issue from the Issue, the target repository's docs (`AGENTS.md`, `CONTRIBUTING.md`, PR template), and existing branches. Follow the repository's own convention; if there is none, use a concise descriptive name. The name must not already exist locally or on the remote (the main checkout stays on its original branch).
 2. If the name cannot be derived, or it already exists, ask the human; do not silently reuse or rename.
 3. Always create the worktree with `git worktree add` under `.worktrees/` — override `using-git-worktrees`'s native-tool preference (Step 1a) and do not let it pick an unignored `worktrees/` directory and commit `.gitignore` on the main checkout. Before invoking it, make sure `.worktrees/` is ignored without changing tracked files: `git check-ignore -q .worktrees/ || printf '.worktrees\n' >> "$(git rev-parse --git-common-dir)/info/exclude"`. If the repository already ignores it, do nothing.
 4. Invoke `superpowers:using-git-worktrees` to create the worktree on that new branch via `git worktree add` at `.worktrees/<branch>`.
@@ -54,7 +54,7 @@ git -C <worktree> rev-parse --show-superproject-working-tree 2>/dev/null
 git -C <worktree> branch --show-current
 ```
 
-`<worktree>` must exist, satisfy `GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule), have `--show-toplevel` equal to the recorded worktree path, and be on the branch created for this Issue (step 1 of `## Create`, not the main checkout's original branch). If it is missing or fails these checks, stop and ask the human.
+`<worktree>` must exist, satisfy `GIT_DIR != GIT_COMMON` (with empty `--show-superproject-working-tree`, proving this is not a submodule), have `--show-toplevel` equal to the recorded worktree path, and be on the branch created for this Issue (step 1 of `## Create`, not the main checkout's current branch). If it is missing or fails these checks, stop and ask the human.
 
 After compaction, recover the worktree path with `git -C <dir> rev-parse --show-toplevel` using a directory from the latest handoff's `artifacts.spec` / `artifacts.plan`, or from `git worktree list` filtered by the branch created for this Issue. `.leap-aide` remains in the main checkout.
 
