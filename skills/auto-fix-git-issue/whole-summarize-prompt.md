@@ -16,7 +16,7 @@ Use this prompt at checkpoint 3 (`whole_checkpoint`), after SDD has finished (it
 
 - The Issue, the approved Spec, and the plan
 - `git log` / `git diff --stat` for the delivered branch
-- The SDD finish summary (including Rulings; the SDD ledger is deleted at finish)
+- The SDD finish summary (including Rulings; the SDD ledger stays at `<worktree>/.superpowers/sdd/<plan>/`)
 - The final whole-branch review result and the scoped re-review result, if a fix wave ran
 - The PR created by the finish step
 

@@ -226,7 +226,7 @@ goal: |
 context: |
   issue: <url> or <text>
   repo: <repo-path>
-  workspace: <workspace-path>
+  worktree: <worktree-path>
   handoff_template: <handoff-template-path>
   message_template: <message-template-path>
   rulings: <list or path>
@@ -240,7 +240,7 @@ context 字段：
 
 - `issue`：Issue 链接或原始文本，不得为空。
 - `repo`：project path（存放 `.leap-aide` 的主 checkout），不得为空。
-- `workspace`：强制 worktree 步骤创建的 pipeline worktree（不是主 checkout，也不是技能目录），不得为空。
+- `worktree`：强制 worktree 步骤创建的 worktree（不是主 checkout，也不是技能目录）；`superpowers` 技能修改、生成的文件（spec、plan、代码、测试、`.superpowers/sdd/`）全部位于 `<worktree>`；不得为空。
 - `handoff_template`：写到 `gate_out` 的 handoff 必须遵循该模板，不得为空。
 - `message_template`：回复消息的模板路径；child 写回复前先读它，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
 - `rulings`：supervisor 的裁决或转发的人类回答，需包含 why，brainstorming 不要对它们重新争论。允许为空。
@@ -288,7 +288,7 @@ goal: |
 context: |
   issue: <url> or <text>
   repo: <repo-path>
-  workspace: <workspace-path>
+  worktree: <worktree-path>
   spec: <spec-path>
   handoff_template: <handoff-template-path>
   message_template: <message-template-path>
@@ -303,7 +303,7 @@ context 字段：
 
 - `issue`：Issue 链接或原始文本，不得为空。
 - `repo`：project path（存放 `.leap-aide` 的主 checkout），不得为空。
-- `workspace`：强制 worktree 步骤创建的 pipeline worktree（不是主 checkout，也不是技能目录），不得为空。
+- `worktree`：强制 worktree 步骤创建的 worktree（不是主 checkout，也不是技能目录）；`superpowers` 技能修改、生成的文件（spec、plan、代码、测试、`.superpowers/sdd/`）全部位于 `<worktree>`；不得为空。
 - `handoff_template`：写到 `gate_out` 的 handoff 必须遵循该模板，不得为空。
 - `message_template`：回复消息的模板路径；child 写回复前先读它，并且只填写模板的四个小节（`## Kind` / `## Gate` / `## Supplement` / `## Handoff Path`），小节之外不写任何内容。不得为空。
 - `rulings`：supervisor 的裁决或转发的人类回答，需包含 why，writing-plans 不要重新争论它们。允许为空。
@@ -359,7 +359,7 @@ goal: |
   - Write the reply as your reply text, not into a file. Then end the turn.
 context: |
   repo: <repo-path>
-  workspace: <workspace-path>
+  worktree: <worktree-path>
   language: match the issue
   gate_answered: <gate-answered-path>
   answer: <text>
