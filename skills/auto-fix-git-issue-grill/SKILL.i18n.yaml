@@ -13,8 +13,8 @@
   en: e3b0c44298fc1c14
   zh: e3b0c44298fc1c14
 /auto-fix-git-issue-grill/pipeline/1-preflight:
-  en: b6584f3109de7681
-  zh: fc9b5f40df9ac093
+  en: 7f6b8463c076481e
+  zh: a5af46d99f907912
 /auto-fix-git-issue-grill/pipeline/2-isolated-worktree:
   en: 5cb2af52d35943f9
   zh: da9c3408b5fe5478
@@ -25,8 +25,8 @@
   en: 1e6143438bbe0f23
   zh: 0862df9c1fb80745
 /auto-fix-git-issue-grill/pipeline/5-implement-review:
-  en: 4368279e98c7992a
-  zh: 24fa58344c3c62c9
+  en: 0dcc099119fc68f6
+  zh: 4ec86078175f47a3
 /auto-fix-git-issue-grill/pipeline/6-pr-delivery:
   en: f4a781e0f3b1a89d
   zh: 096a8fdaf089a4e6

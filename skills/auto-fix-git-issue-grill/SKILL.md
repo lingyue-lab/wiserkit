@@ -28,7 +28,7 @@ Unattended Issue-to-PR pipeline built on [mattpocock/skills](https://github.com/
 
 Check that `mattpocock-skills` provides `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement-spec`, `tdd`, `code-review`, and `pr` (see [harness adapters](./references/harness-adapters.md)). If any is missing, stop and guide the user to install or enable it.
 
-Read the target repository's `AGENTS.md`, `CONTRIBUTING.md`, and PR template. Rules requiring human review before submission, a human-written PR summary, or forbidding agent-submitted PRs are hard constraints: stop and ask the human before running the pipeline or creating a PR.
+Read the target repository's `AGENTS.md`, `CONTRIBUTING.md`, and PR template; if they forbid automated PRs or require human review or a human-written summary before submission, stop and ask the human first.
 
 Check the Issue across five readiness dimensions:
 
@@ -85,13 +85,12 @@ In the same context window, load and run `to-tickets` against `<worktree>/.scrat
 
 ### 5. Implement & Review
 
-Load and run `implement-spec` inside `<worktree>`, supplying `<worktree>/.scratch/<slug>/spec.md` as the spec and `<worktree>/.scratch/<slug>/issues/` as the ticket task graph (skip `/setup-matt-pocock-skills`).
+Load and run `implement-spec` inside `<worktree>`, supplying `<worktree>/.scratch/<slug>/spec.md` as the spec and `<worktree>/.scratch/<slug>/issues/` as the ticket task graph.
 
-- Use `<branch>` as the integration branch.
-- Run each ready frontier ticket in a fresh implementer subagent driving `tdd`, merging completed tickets onto `<branch>` with a merger subagent.
-- After all tickets merge, run two-axis `code-review` (Standards + Spec) on `<branch>` against its base, then fix raised issues in one fresh implementer subagent and re-verify tests.
 - **Pipeline overrides for `implement-spec`:**
-  - Skip step 3's early draft PR; create the PR in step 6 after `code-review` and fixes finish.
+  - Skip any `/setup-matt-pocock-skills` prompt.
+  - Use the existing `<branch>` from step 2 as the integration branch (do not create another branch).
+  - Skip step 3's early draft PR and step 8's tracker-closing step; return `<branch>` to step 6 so the PR is created after `code-review` and fixes finish.
   - Per-ticket subagent worktrees may be cleaned up only after merging into `<branch>`; keep the main pipeline `<worktree>` and `<worktree>/.scratch/<slug>/` for audit.
 - **Supervisor anti-blocking rule:** Never run repeated polling loops or `sleep N` on the supervisor; only a delegated subagent may run long-blocking checks. On harnesses with non-persistent shells, prefix commands with `cd <worktree> && ...` or pass `-C <worktree>`.
 - If a subagent hits a genuine material gap or unresolvable blocker, pause and ask the human before continuing.

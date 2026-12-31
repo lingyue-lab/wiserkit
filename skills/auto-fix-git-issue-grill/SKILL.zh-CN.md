@@ -28,7 +28,7 @@ description: 使用 mattpocock/skills（grill-with-docs、to-spec、to-tickets�
 
 按 [宿主适配器映射](./references/harness-adapters.zh-CN.md) 检查 `mattpocock-skills` 是否已提供 `grilling`、`domain-modeling`、`to-spec`、`to-tickets`、`implement-spec`、`tdd`、`code-review` 和 `pr`。若有缺失，停下并引导用户安装或启用。
 
-阅读目标仓库的 `AGENTS.md`、`CONTRIBUTING.md` 和 PR 模板。要求提交前人类 review、人类撰写 PR summary，或禁止 agent 提交 PR 的规则属于硬约束：在启动流水线或创建 PR 前必须先停下询问人类。
+阅读目标仓库的 `AGENTS.md`、`CONTRIBUTING.md` 和 PR 模板；若其中禁止自动提 PR，或要求提交前人工审阅/代写摘要，先停下询问人类。
 
 按以下五个维度检查 Issue 是否完备：
 
@@ -85,13 +85,12 @@ git worktree add -b <branch> .worktrees/<branch>
 
 ### 5. 实现与评审
 
-在 `<worktree>` 中加载并执行 `implement-spec`，把 `<worktree>/.scratch/<slug>/spec.md` 和 `<worktree>/.scratch/<slug>/issues/` 作为 spec 和 ticket 任务图传入（跳过 `/setup-matt-pocock-skills`）。
+在 `<worktree>` 中加载并执行 `implement-spec`，把 `<worktree>/.scratch/<slug>/spec.md` 和 `<worktree>/.scratch/<slug>/issues/` 作为 spec 和 ticket 任务图传入。
 
-- 使用 `<branch>` 作为集成分支。
-- 每个就绪的 frontier ticket 交给一个全新上下文的 implementer subagent 执行 `tdd`，完成后由 merger subagent 合并到 `<branch>`。
-- 所有 ticket 合并后，对 `<branch>` 相对 base 分支执行双轴 `code-review`（Standards + Spec），再派发一个全新 implementer subagent 修复提出的问题并重新验证测试。
 - **对 `implement-spec` 的流水线覆盖：**
-  - 跳过第 3 步的提前创建 draft PR；PR 在第 6 步、`code-review` 与修复完成后统一创建。
+  - 跳过 `/setup-matt-pocock-skills` 提示。
+  - 复用第 2 步已创建的 `<branch>` 作为集成分支，不再新建分支。
+  - 跳过第 3 步的提前创建 draft PR 和第 8 步按 issue tracker 关单；将 `<branch>` 交回第 6 步，在 `code-review` 与修复完成后统一创建 PR。
   - 每个 ticket 的子 worktree 只能在合并进 `<branch>` 后清理；主流水线 `<worktree>` 和 `<worktree>/.scratch/<slug>/` 必须保留用于审计。
 - **supervisor 防阻塞规则：** supervisor 不得执行重复轮询或 `sleep N`，长阻塞检查只能交给委派的子代理执行。在 shell 不保留 cwd 的宿主上，每条命令前加 `cd <worktree> && ...` 或使用 `-C <worktree>`。
 - 如果子代理遇到真正的材料级缺口或无法解决的阻塞，暂停并询问人类后再继续。
