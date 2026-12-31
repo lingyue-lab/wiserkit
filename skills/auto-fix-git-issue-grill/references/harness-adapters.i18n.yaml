@@ -1,0 +1,17 @@
+# Bilingual-pair consistency record for harness-adapters.md / harness-adapters.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue-grill/references/harness-adapters.md
+/:
+  en: 40042fb6ff900472
+  zh: 9a9adf9899052338
+/harness-adapters:
+  en: f4164b3b17cd8605
+  zh: f20a7f52fc418120
+/harness-adapters/required-mattpocockskills-skills:
+  en: 2a330e3afc5efcd7
+  zh: 8417d018da679520
+/harness-adapters/adapter-table:
+  en: ccf7b0f334163905
+  zh: 916d902b14a190de

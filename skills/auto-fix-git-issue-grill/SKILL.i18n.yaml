@@ -1,0 +1,41 @@
+# Bilingual-pair consistency record for SKILL.md / SKILL.zh-CN.md.
+# Per heading-slug path: sha256-16 of prose outside code blocks.
+# Editing EITHER side requires aligning the OTHER side first, then
+# re-recording:
+#   python3 scripts/check_translation_pairing.py --write skills/auto-fix-git-issue-grill/SKILL.md
+/:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue-grill:
+  en: 4edda3c6adae774b
+  zh: 1952692797ed524c
+/auto-fix-git-issue-grill/pipeline:
+  en: e3b0c44298fc1c14
+  zh: e3b0c44298fc1c14
+/auto-fix-git-issue-grill/pipeline/1-preflight:
+  en: 7f6b8463c076481e
+  zh: a5af46d99f907912
+/auto-fix-git-issue-grill/pipeline/2-isolated-worktree:
+  en: 5cb2af52d35943f9
+  zh: da9c3408b5fe5478
+/auto-fix-git-issue-grill/pipeline/3-grill-spec-unattended:
+  en: 756b7ab7f9aeeb93
+  zh: 1551989100353e72
+/auto-fix-git-issue-grill/pipeline/4-tickets-unattended:
+  en: 1e6143438bbe0f23
+  zh: 0862df9c1fb80745
+/auto-fix-git-issue-grill/pipeline/5-implement-review:
+  en: 0dcc099119fc68f6
+  zh: 4ec86078175f47a3
+/auto-fix-git-issue-grill/pipeline/6-pr-delivery:
+  en: f4a781e0f3b1a89d
+  zh: 096a8fdaf089a4e6
+/auto-fix-git-issue-grill/when-to-pause-and-ask-the-human:
+  en: 8e60ac321947ba40
+  zh: 390019c7076eef6a
+/auto-fix-git-issue-grill/after-compaction:
+  en: 3ec034fcd61d5e42
+  zh: 55854bf2d105b9a3
+/auto-fix-git-issue-grill/hard-rules:
+  en: c9732c0b403e0ff7
+  zh: 7f4e5a98c1d702c7
